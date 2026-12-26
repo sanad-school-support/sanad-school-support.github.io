@@ -58,17 +58,21 @@ export function appCard(inPrefs = false) {
 
 // ───── الزر الذهبي العائم «ثبّتي سَنَد تطبيقًا» أسفل يسار الشاشة ─────
 const FAB = 'sanad-fab';
+// مفتوحة من داخل تطبيق آخر (تليجرام، إنستقرام…): لا يمكن التثبيت منه، فنطلب فتح الرابط في المتصفح أولًا.
+// متصفح تليجرام على بعض الآيفونات يطابق Safari فلا يمكن تمييزه، ولذلك تذكره خطوات الآيفون نفسها.
+const inApp = () => { const u = navigator.userAgent || ''; return !!(globalThis.TelegramWebviewProxy || globalThis.TelegramWebview) || /Telegram|Instagram|FBA[NV]|FB_IAB|WhatsApp|Snapchat|TikTok|musical_ly|BytedanceWebview|\bLine\/|Twitter|; wv\)/i.test(u) || (/iphone|ipad|ipod/i.test(u) && !/safari\//i.test(u)); };
 const fabHidden = () => { const v = local(FAB); return v === 'done' || (v && Date.now() - +v < 7 * 864e5); };
 export function fab() {
   if (typeof document === 'undefined' || !document.body) return;
   let el = document.getElementById('appfab'); const off = standalone() || installed || fabHidden() || /^#(tv|sign)=/.test(location.hash);
   if (off) { el?.remove(); return; }
   if (!el) { el = document.createElement('div'); el.id = 'appfab'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'تثبيت سَنَد'); document.body.append(el);
+    if (inApp()) { const b = isIos() ? 'Safari' : 'Chrome'; el.className = 'inapp'; el.innerHTML = `<div class="iah"><b>للتثبيت: افتحي الرابط في المتصفح أولًا</b><button class="fabx" data-act="appFabHide" aria-label="إخفاء التنبيه أسبوعًا" title="إخفاء أسبوعًا">${ic('x').toString()}</button></div><p>سَنَد مفتوحة الآن من داخل تطبيق آخر، ولا يمكن التثبيت منه. اضغطي قائمة ⋯ أو ⋮ أعلى الشاشة واختاري «فتح في ${b}»، أو انسخي الرابط والصقيه في ${b}.</p><button class="fabb" data-act="appCopy">انسخي الرابط</button>`; return; }
     el.innerHTML = `<button class="fabb" data-act="appFab">${ic('phone').toString()}<span>ثبّتي سَنَد تطبيقًا</span></button><button class="fabx" data-act="appFabHide" aria-label="إخفاء زر التثبيت أسبوعًا" title="إخفاء أسبوعًا">${ic('x').toString()}</button>`; }
 }
 const device = () => { const u = navigator.userAgent || ''; return isIos() ? 'ios' : /android/i.test(u) ? 'android' : /edg\//i.test(u) ? 'edge' : /chrome|crios/i.test(u) ? 'chrome' : /firefox/i.test(u) ? 'firefox' : /safari/i.test(u) ? 'mac' : 'other'; };
 const STEPS = {
-  ios: ['افتحي سَنَد في متصفح <b>Safari</b>.', `اضغطي زر المشاركة ${'SHARE'} أسفل الشاشة (أو أعلاها في الآيباد).`, 'مرّري للأسفل واختاري <b>«إضافة إلى الشاشة الرئيسية»</b>.', 'اضغطي <b>«إضافة»</b>، وتظهر أيقونة سَنَد على الشاشة.'],
+  ios: ['افتحي سَنَد في متصفح <b>Safari</b>. وإذا فتحتِ الرابط من داخل تليجرام، فافتحيه في Safari أولًا.', `اضغطي زر المشاركة ${'SHARE'} أسفل الشاشة (أو أعلاها في الآيباد).`, 'مرّري للأسفل واختاري <b>«إضافة إلى الشاشة الرئيسية»</b>.', 'اضغطي <b>«إضافة»</b>، وتظهر أيقونة سَنَد على الشاشة.'],
   android: ['اضغطي قائمة المتصفح <b>⋮</b> أعلى الشاشة.', 'اختاري <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.', 'اضغطي <b>«تثبيت»</b>، وتظهر أيقونة سَنَد مع تطبيقاتك.'],
   edge: ['اضغطي قائمة المتصفح <b>…</b> أعلى اليمين أو اليسار.', 'اختاري <b>«التطبيقات»</b> ثم <b>«تثبيت هذا الموقع كتطبيق»</b>.', 'اضغطي <b>«تثبيت»</b>، ويفتح سَنَد في نافذة مستقلة.', 'لتثبيته في شريط المهام: اضغطي بزر الماوس الأيمن على أيقونة سَنَد في الشريط واختاري <b>«تثبيت على شريط المهام»</b>.'],
   chrome: ['اضغطي أيقونة التثبيت ⊕ في نهاية شريط العنوان، أو قائمة المتصفح <b>⋮</b>.', 'اختاري <b>«حفظ ومشاركة»</b> ثم <b>«تثبيت الصفحة كتطبيق»</b> (أو «تثبيت سَنَد»).', 'اضغطي <b>«تثبيت»</b>، ويفتح سَنَد في نافذة مستقلة.', 'لتثبيته في شريط المهام: اضغطي بزر الماوس الأيمن على أيقونة سَنَد في الشريط واختاري <b>«تثبيت على شريط المهام»</b>.'],
@@ -83,6 +87,7 @@ async function fabSteps() {
   return m;
 }
 export const acts = {
+  appCopy: async () => { try { await navigator.clipboard.writeText(location.origin + location.pathname); toast('نُسخ الرابط. الصقيه في المتصفح', 'ok'); } catch { toast('لم يسمح التطبيق بالنسخ. اختاري «فتح في المتصفح» من القائمة', 'bad'); } },
   appFab: async () => { if (bip) return acts.appInstall(); await fabSteps(); },
   appFabHide: () => { local(FAB, String(Date.now())); fab(); toast('أخفيت زر التثبيت أسبوعًا. تجدينه أيضًا في «تفضيلاتي».'); },
   appInstall: async () => { if (!bip) return fabSteps(); const e = bip; bip = null; globalThis.__bip = null; await e.prompt(); const c = await e.userChoice.catch(() => ({})); if (c.outcome !== 'accepted') bip = e; rerender(); },
