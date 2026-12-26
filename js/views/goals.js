@@ -5,7 +5,7 @@ import { exportPdf } from '../pdf.js';
 import { refresh } from './home.js';
 import { gridTemplate, readGrid, pick, review as reviewRows, dateOf, num, AR, infoOf, DOCX } from '../forms.js';
 
-export const GOAL_SPEC = { key: 'goals', title: 'أهداف ميثاق الأداء الوظيفي', file: 'قالب أهداف الميثاق', info: ['العام الدراسي (هـ)'], intro: 'اكتبي كل هدف في صف. الوزن والمستهدف أرقام، ومجموع الأوزان 100. موعد الإنجاز بالهجري أو الميلادي مثل 15/3/1448، ويمكن تركه فارغًا.', sections: [{ title: 'الأهداف', rows: 6, cols: [['م', 5], ['الهدف', 50], ['معيار المقياس', 13], ['الوزن (%)', 10], ['المستهدف', 10], ['موعد الإنجاز', 12]] }] };
+export const GOAL_SPEC = { key: 'goals', title: 'أهداف ميثاق الأداء الوظيفي', file: 'قالب أهداف الميثاق', info: ['العام الدراسي (هـ)'], intro: 'كتابة كل هدف في صف. الوزن والمستهدف أرقام، ومجموع الأوزان 100. موعد الإنجاز بالهجري أو الميلادي مثل 15/3/1448، ويمكن تركه فارغًا.', sections: [{ title: 'الأهداف', rows: 6, cols: [['م', 5], ['الهدف', 50], ['معيار المقياس', 13], ['الوزن (%)', 10], ['المستهدف', 10], ['موعد الإنجاز', 12]] }] };
 const ui = { y: null };
 const year = () => ui.y || String(hparts(today()).y);
 // مشرف التنفيذ يطّلع على أهداف مشرفة الدعم وإنجازها، للاطلاع فقط
@@ -46,12 +46,12 @@ function page() {
     <div class="kpi"><span class="ib">${ic('target')}</span><span><b>${G.length}</b><span>أهداف في الميثاق</span></span></div>
     <div class="kpi"><span class="ib">${ic('check')}</span><span><b>${G.filter(g => pct(g) >= 100).length}</b><span>أهداف مكتملة</span></span></div>
     <div class="kpi"><span class="ib">${ic('file')}</span><span><b>${G.reduce((s, g) => s + (g.files || []).length, 0)}</b><span>شواهد مرفقة</span></span></div>
-    <div class="kpi"><span class="ib">${ic('clock')}</span><span><b class="sm">${next ? fmt(next.due) : 'لا موعد قريب'}</b><span>${next ? 'أقرب موعد إنجاز' : 'أضيفي موعدًا لكل هدف'}</span></span></div></div>
-    ${w !== 100 ? h`<p class="err full">مجموع الأوزان ${w}%، ويُفترض أن يكون 100%. عدّلي أوزان الأهداف.</p>` : ''}</section>
+    <div class="kpi"><span class="ib">${ic('clock')}</span><span><b class="sm">${next ? fmt(next.due) : 'لا موعد قريب'}</b><span>${next ? 'أقرب موعد إنجاز' : 'إضافة موعد لكل هدف'}</span></span></div></div>
+    ${w !== 100 ? h`<p class="err full">مجموع الأوزان ${w}%، ويُفترض أن يكون 100%. يُرجى تعديل أوزان الأهداف.</p>` : ''}</section>
   <section class="card"><header>${ic('shield')}<h2>بيانات الميثاق</h2><span class="sp row">${btn('goalCharter', 'تعديل', 'edit', { cls: 'ghost mini' })}${btn('goalSign', ch.sig ? 'إعادة توقيعي' : 'توقيعي على الميثاق', 'edit', { cls: 'mini' })}</span></header>
     <dl class="it" style="border:0;padding:0">${[['الاسم', 'أ. ' + (ch.name || ownerName())], ['الفئة', ch.title2 || 'لمنسوبي قسم الإشراف التربوي (الكادر الإشرافي)'], ['تاريخ الاتفاق', ch.date ? fmt(ch.date) : 'لم يُحدد'], ['المشرف المنسق', ch.coord || 'لم يُحدد'], ['رئيس قسم الإشراف التربوي', ch.head || 'لم يُحدد']].map(([a, b]) => h`<div><dt>${a}</dt><dd>${b}</dd></div>`)}${ch.sig ? h`<div><dt>توقيعك</dt><dd><img class="sgi" src="${ch.sig}" alt="توقيعك"></dd></div>` : ''}</dl></section>
   <div class="list">${G.map(card)}</div>`
-  : empty('target', 'أهدافك تبدأ من هنا', 'أضيفي أهداف ميثاق الأداء الوظيفي، وتابعي إنجاز كل هدف بالشواهد حتى نهاية العام.', h`<div class="row">${btn('goalTpl', `ابدئي بأهداف ميثاق ${y} المعتادة`, 'star', { cls: 'gold' })}${btn('goalNew', 'إضافة هدف بنفسي', 'plus', { cls: 'ghost' })}</div>`)}`;
+  : empty('target', 'أهدافك تبدأ من هنا', 'إضافة أهداف ميثاق الأداء الوظيفي، ومتابعة إنجاز كل هدف بالشواهد حتى نهاية العام.', h`<div class="row">${btn('goalTpl', `البدء بأهداف ميثاق ${y} المعتادة`, 'star', { cls: 'gold' })}${btn('goalNew', 'إضافة هدف بنفسي', 'plus', { cls: 'ghost' })}</div>`)}`;
 }
 
 const F = (g = {}) => [
@@ -75,21 +75,21 @@ export const views = { goals: { html: page } };
 export const acts = {
   goalYear: e => { ui.y = e.dataset.id; refresh(); },
   goalNew: () => formBox('إضافة هدف', F(), async v => { const G = goals(); await api.put('goals', { kind: 'goal', year: year(), n: G.length ? Math.max(...G.map(g => g.n || 0)) + 1 : 1, done: 0, ...clean(v) }); toast('أُضيف الهدف'); refresh(); }, { wide: true }),
-  goalTpl: async e => { e.disabled = true; try { const y = year(); for (const [i, text] of TPL(y).entries()) await api.put('goals', { kind: 'goal', year: y, n: i + 1, text, measure: 'تقرير', weight: 25, target: 1, done: 0, due: '' }); toast('أُضيفت أهداف الميثاق الأربعة، وعدّلي ما شئت منها'); } finally { e.disabled = false; refresh(); } },
+  goalTpl: async e => { e.disabled = true; try { const y = year(); for (const [i, text] of TPL(y).entries()) await api.put('goals', { kind: 'goal', year: y, n: i + 1, text, measure: 'تقرير', weight: 25, target: 1, done: 0, due: '' }); toast('أُضيفت أهداف الميثاق الأربعة، ويمكن تعديل أي منها'); } finally { e.disabled = false; refresh(); } },
   // قالب Word لأهداف الميثاق: يُعبّأ ثم يُرفع فتضاف الأهداف لعامها
   goalSheet: async () => { toast('جارٍ تجهيز القالب…'); await gridTemplate(GOAL_SPEC); toast('جهز القالب'); },
   goalUp: () => formBox('رفع قالب الأهداف', [{ k: 'f', label: 'ملف القالب المعبّأ (Word أو PDF)', type: 'file', accept: DOCX, req: 1 }], async (v, say) => {
     say('جارٍ قراءة الملف…'); const g = await readGrid(v.f[0], GOAL_SPEC, say), yy = /1[45]\d\d/.exec(AR(infoOf(g, 'العام الدراسي')))?.[0] || year(), had = new Set(goals(yy).map(x => x.text.replace(/\s+/g, ' ').trim())), R = [];
     for (const t of g.tables) for (const r of pick(t, { text: ['الهدف'], measure: ['معيار المقياس', 'المقياس'], weight: ['الوزن'], target: ['المستهدف', 'الناتج'], due: ['موعد'] })) { const text = r.text.replace(/\s+/g, ' ').trim(); if (!text || had.has(text)) continue; had.add(text); R.push(clean({ text, measure: r.measure || 'تقرير', weight: num(r.weight) ?? 0, target: num(r.target) ?? 1, due: dateOf(r.due) })); }
-    if (!R.length) throw new Error('لم أجد أهدافًا جديدة في الملف. ارفعي قالب سَنَد لأهداف الميثاق بعد تعبئته.');
+    if (!R.length) throw new Error('لم أجد أهدافًا جديدة في الملف. يُرجى رفع قالب سَنَد لأهداف الميثاق بعد تعبئته.');
     const W = R.reduce((s, x) => s + x.weight, 0) + goals(yy).reduce((s, x) => s + (+x.weight || 0), 0);
     setTimeout(() => reviewRows(`مراجعة أهداف ${yy} هـ`, `قرأت المنصة ${cnt(R.length, 'هدفًا واحدًا', 'هدفين', 'أهداف', 'هدفًا')}.${W !== 100 ? ` مجموع الأوزان بعد الإضافة ${W}% وليس 100%، ويمكنك تعديله بعد الحفظ.` : ''}`, ['الهدف', 'المقياس', 'الوزن', 'المستهدف', 'الموعد'], R.map(x => ({ x, cells: [x.text, x.measure, `${x.weight}%`, String(x.target), x.due ? fmt(x.due) : '—'] })), async P => { const G = goals(yy); let n = G.length ? Math.max(...G.map(x => x.n || 0)) : 0; for (const { x } of P) await api.put('goals', { kind: 'goal', year: yy, n: ++n, done: 0, ...x }); ui.y = yy; toast('أُضيفت الأهداف'); refresh(); }, 'إضافة الأهداف'), 50);
-  }, { ok: 'قراءة الملف', intro: 'ارفعي قالب الأهداف بعد تعبئته، وتراجعين الأهداف قبل إضافتها.' }),
+  }, { ok: 'قراءة الملف', intro: 'رفع قالب الأهداف بعد تعبئته، ومراجعة الأهداف قبل إضافتها.' }),
   goalEdit: e => { const g = get('goals', e.dataset.id); formBox('تعديل الهدف', F(g), async v => { await api.patch('goals', g.id, clean(v)); toast('حُفظ الهدف'); refresh(); }, { wide: true }); },
   goalDel: async e => { const g = get('goals', e.dataset.id); if (!await confirmBox('حذف الهدف', 'سيُحذف الهدف وسجل إنجازه وشواهده نهائيًا.', 'حذف نهائي')) return; await api.del('goals', g.id); for (const f of g.files || []) await api.removeFile(f); refresh(); },
   goalDo: e => {
     const g = get('goals', e.dataset.id);
-    formBox('تحديث الإنجاز', [{ k: 'done', label: `المنجز حتى الآن (من ${g.target})`, type: 'number', req: 1, value: +g.done || 0, attr: { min: 0 } }, { k: 'at', label: 'تاريخ الإنجاز', type: 'date', req: 1, value: iso(today()) }, { k: 'note', label: 'ما الذي أنجزتِه؟', type: 'textarea', rows: 3, ph: 'مثل: سلّمت تقرير التغذية الراجعة لمدرسة ...' }, { k: 'files', label: 'الشواهد: ملفات أو صور (اختياري)', type: 'file', multiple: 1 }], async (v, say) => {
+    formBox('تحديث الإنجاز', [{ k: 'done', label: `المنجز حتى الآن (من ${g.target})`, type: 'number', req: 1, value: +g.done || 0, attr: { min: 0 } }, { k: 'at', label: 'تاريخ الإنجاز', type: 'date', req: 1, value: iso(today()) }, { k: 'note', label: 'ما الذي تم إنجازه؟', type: 'textarea', rows: 3, ph: 'مثل: سلّمت تقرير التغذية الراجعة لمدرسة ...' }, { k: 'files', label: 'الشواهد: ملفات أو صور (اختياري)', type: 'file', multiple: 1 }], async (v, say) => {
       const N = []; for (const [i, f] of (v.files || []).entries()) { say(`رفع الشاهد ${i + 1} من ${v.files.length}…`); N.push(await api.upload(f, true)); }
       const was = pct(g), done = Math.max(0, +v.done || 0);
       await api.patch('goals', g.id, { done, files: [...(g.files || []), ...N], log: [...(g.log || []), { at: v.at, done, note: v.note, files: N.length }] });
@@ -99,7 +99,7 @@ export const acts = {
   goalCharter: () => formBox('بيانات الميثاق', CF(charter()), async v => { await saveCharter(v); toast('حُفظت بيانات الميثاق'); refresh(); }, { wide: true }),
   goalSign: async () => { const s = await signPad('توقيعي على الميثاق', 'يظهر توقيعك في ملف الميثاق عند تصديره.'); if (!s) return; await saveCharter({ sig: s }); toast('حُفظ توقيعك'); refresh(); },
   goalPdf: async () => {
-    const y = year(), G = goals(y), c = charter(y); if (!G.length) throw new Error('أضيفي الأهداف أولًا.'); toast('جارٍ إعداد الميثاق…');
+    const y = year(), G = goals(y), c = charter(y); if (!G.length) throw new Error('إضافة الأهداف أولًا.'); toast('جارٍ إعداد الميثاق…');
     await exportPdf({ title: `ميثاق الأداء الوظيفي للعام ${y} هـ`, sub: c.title2 || 'لمنسوبي قسم الإشراف التربوي (الكادر الإشرافي)', portrait: true, name: `ميثاق الأداء ${y}`, parts: [
       { head: ['م', 'الأهداف', 'معيار المقياس', 'الوزن النسبي', 'الناتج المستهدف'], w: [6, 56, 13, 12, 13], rows: G.map((g, i) => [i + 1, g.text, g.measure, `${+g.weight || 0}%`, g.target]) },
       h`<p class="cht">تم الاتفاق على الأهداف المدونة أعلاه مع رئيس القسم والالتزام بتنفيذها في المواعيد المحددة وتقديم الشواهد الداعمة لذلك.</p><div class="chm"><div><b>الاسم:</b> أ. ${c.name || ownerName()}</div><div><b>التاريخ:</b> ${c.date ? fmt(c.date) : '...... / ...... / ...... هـ  الموافق ...... / ...... / ...... م'}</div><div class="row"><b>التوقيع:</b> ${c.sig ? h`<img class="sgi" src="${c.sig}" alt="">` : raw('........................')}</div></div>`,

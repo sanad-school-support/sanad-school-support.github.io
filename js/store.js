@@ -19,7 +19,7 @@ export const saved = (t, id) => T[t].has(id);
 export const school = () => get('settings', 'school') || {};
 export const can = (...r) => r.includes(S.me?.role);
 export const mine = r => r.owner === S.me?.id;
-const AR_ERR = [[/Invalid login/i, 'لم نجد حسابًا بهذه البيانات. إن كانت أول مرة فأنشئي حسابك من الزر أدناه، وإلا فراجعي البريد وكلمة المرور.'], [/Email not confirmed/i, 'أكّدي بريدك أولًا من الرسالة المرسلة إليك.'], [/already registered|already been registered/i, 'هذا البريد مسجل مسبقًا. سجّلي الدخول أو استعيدي كلمة المرور.'], [/rate limit|security purposes|seconds/i, 'محاولات متتابعة كثيرة. انتظري دقيقة ثم أعيدي المحاولة.'], [/Password should|weak/i, 'كلمة المرور ضعيفة: ثمانية أحرف على الأقل تجمع حروفًا وأرقامًا.'], [/different from the old/i, 'اختاري كلمة مرور مختلفة عن السابقة.'], [/row-level|permission denied/i, 'هذا الإجراء غير متاح لصلاحيتك.'], [/exceeded.*size|too large|maximum allowed/i, 'حجم الملف أكبر من المسموح.'], [/fetch|network/i, 'تعذر الاتصال. تحققي من الإنترنت وأعيدي المحاولة.']];
+const AR_ERR = [[/Invalid login/i, 'لم نجد حسابًا بهذه البيانات. إن كانت أول مرة يمكن إنشاء حسابك من الزر أدناه، وإلا تلزم مراجعة البريد وكلمة المرور.'], [/Email not confirmed/i, 'تأكيد بريدك أولًا من الرسالة المرسلة إليك.'], [/already registered|already been registered/i, 'هذا البريد مسجل مسبقًا. يُرجى تسجيل الدخول أو استعادة كلمة المرور.'], [/rate limit|security purposes|seconds/i, 'محاولات متتابعة كثيرة. يُرجى الانتظار دقيقة ثم إعادة المحاولة.'], [/Password should|weak/i, 'كلمة المرور ضعيفة: ثمانية أحرف على الأقل تجمع حروفًا وأرقامًا.'], [/different from the old/i, 'اختيار كلمة مرور مختلفة عن السابقة.'], [/row-level|permission denied/i, 'هذا الإجراء غير متاح لصلاحيتك.'], [/exceeded.*size|too large|maximum allowed/i, 'حجم الملف أكبر من المسموح.'], [/fetch|network/i, 'تعذر الاتصال. يُرجى التحقق من الإنترنت وإعادة المحاولة.']];
 export const arErr = e => { const m = e?.message || String(e); return /[\u0600-\u06ff]/.test(m) ? m : (AR_ERR.find(x => x[0].test(m))?.[1] || 'حدث خطأ غير متوقع: ' + m); };
 // «تذكّرني»: يبقى الدخول والبريد محفوظين على هذا الجهاز. كلمة المرور لا تُخزَّن هنا، بل في مدير كلمات المرور بالمتصفح
 const tryIt = f => { try { return f(); } catch { return null; } };
@@ -56,7 +56,7 @@ function supa() {
     onRecovery(f) { sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') setTimeout(f, 0); }); },
     async session() { const { data } = await sb.auth.getSession(); return data.session ? this.enter(data.session.user.id) : null; },
     async enter(id) {
-      S.me = { id }; await people(); if (!S.me.role) throw new Error('لا يوجد ملف لهذا الحساب. تواصلي مع مشرفة الدعم.');
+      S.me = { id }; await people(); if (!S.me.role) throw new Error('لا يوجد ملف لهذا الحساب. يُرجى التواصل مع مشرفة الدعم.');
       S.real = S.me.role === 'supervisor' ? 'supervisor' : null;
       if (S.me.role === 'supervisor') S.boss = !!ok(await sb.rpc('is_owner'));
       if (S.me.role === 'observer') await this.achievements();
@@ -104,7 +104,7 @@ function supa() {
     async bankUse(ids) { if (!ids.length) return; ok(await sb.rpc('bank_use', { ids })); ids.forEach(i => { const b = T.bank.get(i); if (b) b.uses = (b.uses || 0) + 1; }); },
     async achievements() { S.ach = ok(await sb.rpc('achievements')); },
     async upload(file, restricted) {
-      if (file.size > 50 * 1048576) throw new Error(`حجم «${file.name}» أكبر من 50 م.ب. ارفعيه إلى يوتيوب أو Google Drive وضعي رابطه.`);
+      if (file.size > 50 * 1048576) throw new Error(`حجم «${file.name}» أكبر من 50 م.ب. يُرجى رفعه إلى يوتيوب أو Google Drive ووضع رابطه.`);
       const ext = (file.name.match(/\.[a-z0-9]{1,5}$/i) || [''])[0].toLowerCase();
       const key = `${typeof restricted === 'string' ? restricted : restricted ? 'restricted' : 'shared'}/${S.me.id}/${crypto.randomUUID()}${ext}`;
       ok(await sb.storage.from('sanad').upload(key, file, { contentType: file.type || undefined })); return { key, name: file.name, type: file.type, size: file.size };
@@ -149,7 +149,7 @@ function preview(db, assets, downloads) {
       if (!this.live) {
         this.live = true;
         await Promise.all(TABLES.map(t => new Promise((res, rej) => {
-          const to = setTimeout(() => rej(new Error('تعذر تحميل البيانات. أعيدي فتح الصفحة.')), 12000);
+          const to = setTimeout(() => rej(new Error('تعذر تحميل البيانات. يُرجى إعادة فتح الصفحة.')), 12000);
           db.collection(t).onSnapshot(s => { clearTimeout(to); T[t] = new Map(s.docs.map(d => [d.id, { ...d.data(), id: d.id }])); res(); ping(t); }, e => { clearTimeout(to); rej(e); });
         })));
       }
@@ -170,7 +170,7 @@ function preview(db, assets, downloads) {
       if (t === 'plans' && d.status === 'published') pub(d);
       if (t === 'bulletins') ['teacher', 'principal'].forEach(r => notify('role:' + r, 'جديد المكتبة الإثرائية: ' + d.title, 'bulletins'));
       if (t === 'initiatives' && can('teacher')) ['supervisor', 'principal'].forEach(r => notify('role:' + r, `مبادرة جديدة من ${S.me.name}: ${d.title}`, 'initiatives'));
-      if (t === 'initnotes' && d.kind !== 'update') { const x = get('initiatives', d.init); if (x.owner !== S.me.id) notify(x.owner, d.kind === 'adopt' ? `تم تبنّي مبادرتك «${x.title}». شكرًا لعطائك` : `دعم جديد لمبادرتك «${x.title}»`, 'initiatives'); }
+      if (t === 'initnotes' && d.kind !== 'update') { const x = get('initiatives', d.init); if (x.owner !== S.me.id) notify(x.owner, d.kind === 'adopt' ? `تم تبني مبادرتك «${x.title}». شكرًا لعطائك` : `دعم جديد لمبادرتك «${x.title}»`, 'initiatives'); }
       if (t === 'awards') notify(d.to, `كرّمتك أ. ${S.me.name}: ${d.text.slice(0, 80)}`, 'honor');
       if (t === 'comments' && !d.kind) { const p = get('posts', d.post); if (p && p.owner !== S.me.id) notify(p.owner, `${S.me.name} علّقت على مناقشتك`, 'communities'); }
       return local(t, id, d);
@@ -220,5 +220,5 @@ export function bootTv() { if (!SUPABASE_URL || !globalThis.supabase) return fal
 // المشاهدة بعين دور آخر (حساب مشرفة الدعم في المنصة المنشورة): للاطلاع فقط، فلا يُكتب شيء باسم الدور المعروض
 const WRITES = new Set(['put', 'patch', 'del', 'upload', 'signTool', 'bankUse', 'removeFile']);
 export const viewing = () => !!S.real && S.me?.role !== S.real;
-export const api = new Proxy({}, { get: (_, k) => (...a) => { if (viewing() && WRITES.has(k)) return Promise.reject(new Error(`أنتِ تشاهدين المنصة بعين «${({ principal: 'المديرة', teacher: 'المعلمة', observer: 'مشرف التنفيذ' })[S.me.role] || ''}» للاطلاع فقط. ارجعي إلى «المشرفة» من الشريط أعلى الصفحة لتعديل أي شيء.`)); const f = B[k]; return typeof f === 'function' ? f.apply(B, a) : f; } });
+export const api = new Proxy({}, { get: (_, k) => (...a) => { if (viewing() && WRITES.has(k)) return Promise.reject(new Error(`المنصة معروضة الآن بعين «${({ principal: 'المديرة', teacher: 'المعلمة', observer: 'مشرف التنفيذ' })[S.me.role] || ''}» للاطلاع فقط. يُرجى الرجوع إلى «المشرفة» من الشريط أعلى الصفحة لتعديل أي شيء.`)); const f = B[k]; return typeof f === 'function' ? f.apply(B, a) : f; } });
 export const raw = () => B;

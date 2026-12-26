@@ -2,7 +2,7 @@
 import { h, ic, $, modal, toast } from './ui.js';
 
 export const pickImage = () => new Promise(res => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.onchange = () => res(i.files[0] || null); i.oncancel = () => res(null); i.click(); });
-const load = f => new Promise((res, rej) => { const u = URL.createObjectURL(f), im = new Image(); im.onload = () => { URL.revokeObjectURL(u); res(im); }; im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('تعذر فتح الصورة. جرّبي صورة JPG أو PNG.')); }; im.src = u; });
+const load = f => new Promise((res, rej) => { const u = URL.createObjectURL(f), im = new Image(); im.onload = () => { URL.revokeObjectURL(u); res(im); }; im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('تعذر فتح الصورة. يُرجى تجربة صورة JPG أو PNG.')); }; im.src = u; });
 
 // لون الخلفية في كل مربع صغير (الوسيط)، ثم يُنعَّم بين المربعات: يتحمّل الظل والإضاءة غير المتساوية وورق الألوان
 function background(d, W, H, B) {
@@ -50,12 +50,12 @@ export function cut(im, { s = 50, ink = '', maxW = 900, maxH = 900 } = {}) {
 const INKS = [['', 'لون الحبر الأصلي'], ['#0c2a4a', 'أزرق داكن'], ['#111111', 'أسود']];
 // نافذة: الصورة الأصلية بجانب النتيجة الشفافة، مع شريط القوة ولون الحبر. ترجع صورة PNG شفافة أو null
 export async function cutBox(file, { title = 'إزالة الخلفية', intro = '', kind = 'free', ok = 'حفظ' } = {}) {
-  if (!file) return null; if (!/^image\//.test(file.type || 'image/')) { toast('اختاري صورة JPG أو PNG.'); return null; }
+  if (!file) return null; if (!/^image\//.test(file.type || 'image/')) { toast('اختيار صورة JPG أو PNG.'); return null; }
   const im = await load(file), lim = kind === 'sign' ? [520, 200] : kind === 'stamp' ? [420, 420] : [1600, 1600];
   let st = { s: 60, ink: "" }, out = null, res = null;
   return new Promise(done => {
     const m = modal(title, h`${intro ? h`<p class="lead">${intro}</p>` : ''}<div class="icx"><figure><figcaption>الصورة كما رفعتِها</figcaption><div class="icv"><img data-src alt="الصورة الأصلية"></div></figure><figure><figcaption>بعد إزالة الخلفية</figcaption><div class="icv chk"><img data-out alt="النتيجة الشفافة"></div></figure></div>
-      <div class="ics"><label for="ic-s">قوة الإزالة <small class="mut">(ارفعيها إن بقي أثر للورق، وخفّضيها إن اختفى جزء من الحبر)</small></label><input id="ic-s" type="range" min="0" max="100" step="5" value="60" data-s></div>
+      <div class="ics"><label for="ic-s">قوة الإزالة <small class="mut">(رفعها إن بقي أثر للورق، وخفضها إن اختفى جزء من الحبر)</small></label><input id="ic-s" type="range" min="0" max="100" step="5" value="60" data-s></div>
       <div class="seg wrap" role="group" aria-label="لون الحبر">${INKS.map(([v, t]) => h`<button type="button" data-ink="${v}" aria-pressed="${String(v === st.ink)}">${t}</button>`)}</div>
       <p class="mut sm">${ic('lock')} تتم المعالجة داخل متصفحك، ولا ترتفع الصورة إلى أي مكان.</p>
       <div class="acts"><button class="btn" type="button" data-ok>${ic('check')}${ok}</button><button class="btn ghost" type="button" data-x>إلغاء</button></div>`, { wide: true, onClose: () => done(res) });

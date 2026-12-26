@@ -139,7 +139,7 @@ export function deck(area = ui.area) {
 }
 
 export const acts = {
-  swIg: async e => { ui.area = e.dataset.id || ''; ui.page = 0; if (!all('swot').length) return toast('أدخلي عبارات التحليل أولًا'); close();
+  swIg: async e => { ui.area = e.dataset.id || ''; ui.page = 0; if (!all('swot').length) return toast('إدخال عبارات التحليل أولًا'); close();
     document.body.insertAdjacentHTML('beforeend', `<div id="igx" role="dialog" aria-modal="true" aria-label="إنفوجرافيك تحليل سوات">${bar()}<div class="igbox"></div></div>`);
     ui.pages = await plan(); draw(); addEventListener('keydown', key); addEventListener('resize', scale); },
   swShow: e => { const a = e.dataset.id !== undefined && !$('#igx') ? e.dataset.id : ui.area; present(deck(''), a); },

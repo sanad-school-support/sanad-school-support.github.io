@@ -42,15 +42,15 @@ const card = s => { const n = answers(s.id).length; return h`<button class="card
 
 function list() {
   const L = surveys().filter(s => staff() || s.open || done(s.id));
-  return h`${head('الاحتياج التدريبي', staff() ? 'استبانات تحديد احتياج المعلمات من البرامج التدريبية، ونتائجها مرتبة من الأكثر طلبًا إلى الأقل لتخطيط الورش والدورات.' : 'شاركي احتياجك من البرامج التدريبية، لتُبنى الورش والدورات على ما تحتاجينه فعلًا.', staff() ? [btn('ndNew', 'استبانة جديدة', 'plus')] : [])}
-  ${L.length ? h`<div class="g3">${L.map(card)}</div>` : empty('target', staff() ? 'لا استبانات بعد' : 'لا استبانة مفتوحة الآن', staff() ? 'أنشئي استبانة، وستجدين فيها برامج مقترحة تعدّلين عليها، ثم افتحيها للمعلمات.' : 'تظهر هنا استبانة الاحتياج التدريبي متى فتحتها مشرفة الدعم.', staff() ? btn('ndNew', 'استبانة جديدة', 'plus') : '')}`;
+  return h`${head('الاحتياج التدريبي', staff() ? 'استبانات تحديد احتياج المعلمات من البرامج التدريبية، ونتائجها مرتبة من الأكثر طلبًا إلى الأقل لتخطيط الورش والدورات.' : 'مشاركة احتياجك من البرامج التدريبية، لتُبنى الورش والدورات على احتياجك الفعلي.', staff() ? [btn('ndNew', 'استبانة جديدة', 'plus')] : [])}
+  ${L.length ? h`<div class="g3">${L.map(card)}</div>` : empty('target', staff() ? 'لا استبانات بعد' : 'لا استبانة مفتوحة الآن', staff() ? 'إنشاء استبانة، وفيها برامج مقترحة قابلة للتعديل، ثم فتحها للمعلمات.' : 'تظهر هنا استبانة الاحتياج التدريبي متى فتحتها مشرفة الدعم.', staff() ? btn('ndNew', 'استبانة جديدة', 'plus') : '')}`;
 }
 
 // ───── المشرفة ─────
 function results(s) {
   const A0 = answers(s.id), specs = count(A0, 'spec'), okSpec = specs.filter(([, n]) => n >= MIN).map(([k]) => k), sp = okSpec.includes(ui.spec) ? ui.spec : '';
   const A = sp ? A0.filter(a => a.spec === sp) : A0, R = rank(s, A), named = A0.filter(a => a.name);
-  if (!A0.length) return h`<section class="card">${empty('users', 'لا ردود بعد', s.open ? 'الاستبانة مفتوحة، وستظهر النتائج هنا مع أول رد. اضغطي «تحديث النتائج» لرؤية الجديد.' : 'افتحي الاستبانة للمعلمات من «فتح الاستبانة» ليبدأ وصول الردود.')}</section>`;
+  if (!A0.length) return h`<section class="card">${empty('users', 'لا ردود بعد', s.open ? 'الاستبانة مفتوحة، وستظهر النتائج هنا مع أول رد. يُرجى الضغط على «تحديث النتائج» لرؤية الجديد.' : 'فتح الاستبانة للمعلمات من «فتح الاستبانة» ليبدأ وصول الردود.')}</section>`;
   return h`<section class="card"><header>${ic('chart')}<h2>البرامج من الأكثر طلبًا إلى الأقل</h2><span class="sp">${tag(cnt(A.length, 'رد واحد', 'ردان', 'ردود', 'ردًا'), 'b')}</span></header>
     ${okSpec.length ? h`<div class="seg wrap"><button data-act="ndSpec" data-id="" aria-pressed="${String(!sp)}">كل التخصصات</button>${okSpec.map(k => h`<button data-act="ndSpec" data-id="${k}" aria-pressed="${String(sp === k)}">${k}</button>`)}</div>` : ''}
     <p class="mut sm">النسبة متوسط مستوى الاحتياج (لا يوجد احتياج 0، منخفض 1، متوسط 2، عالٍ 3، عالٍ جدًا 4). ويظهر التخصص وحده متى وصلت ردوده ${MIN} فأكثر، حتى لا تُعرف معلمة من تخصصها.</p>
@@ -63,7 +63,7 @@ function results(s) {
 function setup(s) {
   const P = s.programs || [], cats = [...new Set(P.map(p => p.cat || ''))];
   return h`<section class="card"><header>${ic('docs')}<h2>البرامج في الاستبانة</h2><span class="sp row">${btn('ndProg', 'إضافة برنامج', 'plus', { id: s.id, cls: 'mini' })}${btn('ndStarter', 'إضافة البرامج المقترحة', 'bulb', { id: s.id, cls: 'ghost mini' })}</span></header>
-    ${P.length ? cats.map(c => h`${c ? h`<h3 class="ndh">${c}</h3>` : ''}<ul class="ndp">${P.filter(p => (p.cat || '') === c).map(p => h`<li><span>${p.name}</span><span class="row"><button class="icb" data-act="ndProgEdit" data-id="${s.id}|${p.id}" aria-label="تعديل ${p.name}">${ic('edit')}</button><button class="icb" data-act="ndProgDel" data-id="${s.id}|${p.id}" aria-label="حذف ${p.name}">${ic('trash')}</button></span></li>`)}</ul>`) : h`<p class="mut">لا برامج بعد. أضيفي برنامجًا، أو أضيفي البرامج المقترحة ثم عدّلي عليها.</p>`}</section>`;
+    ${P.length ? cats.map(c => h`${c ? h`<h3 class="ndh">${c}</h3>` : ''}<ul class="ndp">${P.filter(p => (p.cat || '') === c).map(p => h`<li><span>${p.name}</span><span class="row"><button class="icb" data-act="ndProgEdit" data-id="${s.id}|${p.id}" aria-label="تعديل ${p.name}">${ic('edit')}</button><button class="icb" data-act="ndProgDel" data-id="${s.id}|${p.id}" aria-label="حذف ${p.name}">${ic('trash')}</button></span></li>`)}</ul>`) : h`<p class="mut">لا برامج بعد. يُرجى إضافة برنامج، أو إضافة البرامج المقترحة ثم التعديل عليها.</p>`}</section>`;
 }
 function detail(s) {
   const n = answers(s.id).length;
@@ -76,7 +76,7 @@ function detail(s) {
 }
 
 // ───── المعلمة ─────
-const NOTE = 'إذا اخترتِ «لا»: لا يُحفظ اسمك مع إجاباتك، ولا يُربط ردك بحسابك، ولا ترى المشرفة إلا مجموع إجابات المعلمات. يُسجَّل فقط أنك سلّمتِ، حتى لا تتكرر التعبئة.';
+const NOTE = 'عند اختيار «لا»: لا يُحفظ اسمك مع إجاباتك، ولا يُربط ردك بحسابك، ولا ترى المشرفة إلا مجموع إجابات المعلمات. يُسجَّل فقط أنه تم التسليم، حتى لا تتكرر التعبئة.';
 const radios = (k, L, v = '') => h`<div class="ndo">${L.map(x => h`<label><input type="radio" name="${k}" value="${x}" ${x === v ? 'checked' : ''}><span>${x}</span></label>`)}</div>`;
 function fill(s, preview) {
   const P = s.programs || [], cats = [...new Set(P.map(p => p.cat || ''))];
@@ -86,12 +86,12 @@ function fill(s, preview) {
   ${s.goal ? h`<section class="card ndg"><b>هدف الاستبانة</b><p>${s.goal}</p><small class="mut">${ic('eye')} يمكنك إخفاء اسمك، ونتائج الاستبانة تُعرض مجمّعة.</small></section>` : h`<p class="mut">${ic('eye')} يمكنك إخفاء اسمك، ونتائج الاستبانة تُعرض مجمّعة.</p>`}
   <form class="ndf" data-sub="${preview ? 'ndNoop' : 'ndSend'}" data-id="${s.id}" novalidate>
     <section class="card"><header>${ic('users')}<h2>أولًا: البيانات العامة</h2></header>
-      <div class="fld"><b>هل ترغبين بإظهار اسمك مع إجاباتك؟</b>${radios('show', ['لا', 'نعم'], 'لا')}<small class="mut">${NOTE}</small><small class="mut">اسمك في المنصة: ${S.me.name}</small></div>
+      <div class="fld"><b>هل يظهر اسمك مع إجاباتك؟</b>${radios('show', ['لا', 'نعم'], 'لا')}<small class="mut">${NOTE}</small><small class="mut">اسمك في المنصة: ${S.me.name}</small></div>
       <div class="fld"><b>التخصص</b>${radios('spec', SPECS)}</div>
-      <div class="fld"><b>الصفوف التي تدرّسينها</b><div class="ndo">${GRADES.map(g => h`<label><input type="checkbox" name="grades" value="${g}"><span>${g}</span></label>`)}</div></div>
+      <div class="fld"><b>الصفوف المسندة إليك</b><div class="ndo">${GRADES.map(g => h`<label><input type="checkbox" name="grades" value="${g}"><span>${g}</span></label>`)}</div></div>
       <div class="fld"><b>سنوات الخبرة</b>${radios('years', YEARS)}</div>
       <div class="fld"><b>المؤهل العلمي</b>${radios('qual', QUALS)}</div></section>
-    <section class="card"><header>${ic('target')}<h2>ثانيًا: تحديد الاحتياج التدريبي</h2></header><p class="mut">حددي مستوى احتياجك أمام كل برنامج.</p>
+    <section class="card"><header>${ic('target')}<h2>ثانيًا: تحديد الاحتياج التدريبي</h2></header><p class="mut">تحديد مستوى احتياجك أمام كل برنامج.</p>
       ${cats.map(c => h`${c ? h`<h3 class="ndh">${c}</h3>` : ''}${P.filter(p => (p.cat || '') === c).map((p) => h`<div class="ndq"><b>${P.indexOf(p) + 1}. ${p.name}</b><div class="ndo lv">${LEVELS.map((l, i) => h`<label><input type="radio" name="r_${p.id}" value="${i}"><span>${l}</span></label>`).reverse()}</div></div>`)}`)}</section>
     <div class="err" role="alert" hidden></div>
     <div class="acts"><button class="btn gold" type="submit">${ic('check')}إرسال الاستبانة</button></div></form>`;
@@ -101,7 +101,7 @@ const page = () => {
   const s = ui.id && get('needs', ui.id);
   if (!s) return list();
   if (staff()) return ui.pv ? fill(s, true) : detail(s);
-  if (done(s.id)) return h`<div class="acts">${btn('ndBack', 'جميع الاستبانات', 'back', { cls: 'bk' })}</div><section class="card ndok">${ic('check')}<h2>سلّمتِ استبانة «${s.title}»، شكرًا لك</h2><p class="mut">تُبنى الورش والدورات على احتياج المعلمات.</p></section>`;
+  if (done(s.id)) return h`<div class="acts">${btn('ndBack', 'جميع الاستبانات', 'back', { cls: 'bk' })}</div><section class="card ndok">${ic('check')}<h2>تم تسليم استبانة «${s.title}»، شكرًا لك</h2><p class="mut">تُبنى الورش والدورات على احتياج المعلمات.</p></section>`;
   if (!s.open) return h`<div class="acts">${btn('ndBack', 'جميع الاستبانات', 'back', { cls: 'bk' })}</div><section class="card"><p class="lead">هذه الاستبانة مغلقة الآن.</p></section>`;
   return fill(s);
 };
@@ -129,14 +129,14 @@ export const acts = {
     { k: 'title', label: 'عنوان الاستبانة', req: 1, full: 1, value: 'استبانة تحديد الاحتياج التدريبي للمعلمات' },
     { k: 'intro', label: 'المقدمة', type: 'textarea', rows: 3, value: 'حرصًا على دعمك وتطوير أدائك المهني، نسعد بمشاركتك في هذه الاستبانة. إجاباتك تساعدنا نصمم ورشًا ودورات تلبي احتياجك الفعلي في الميدان.' },
     { k: 'goal', label: 'هدف الاستبانة', type: 'textarea', rows: 2, value: `التعرف على أولويات الاحتياج التدريبي لدى المعلمات، لبناء خطة الورش والبرامج التدريبية للعام الدراسي ${hparts(today()).y}هـ.` },
-    { k: 'starter', label: 'إضافة البرامج المقترحة الآن (تعدّلينها بعد ذلك)', type: 'checkbox', value: true }], async v => {
+    { k: 'starter', label: 'إضافة البرامج المقترحة الآن (يمكن تعديلها بعد ذلك)', type: 'checkbox', value: true }], async v => {
     const programs = v.starter ? STARTER.map(([name, cat]) => ({ id: uid(), name, cat })) : [];
     const s = await api.put('needs', { kind: 'survey', title: v.title.trim(), intro: v.intro.trim(), goal: (v.goal || '').trim(), programs, open: false });
-    ui.id = s.id; ui.tab = 'set'; toast('أُنشئت الاستبانة. راجعي البرامج ثم افتحيها للمعلمات.'); refresh();
+    ui.id = s.id; ui.tab = 'set'; toast('أُنشئت الاستبانة. يُرجى مراجعة البرامج ثم فتحها للمعلمات.'); refresh();
   }),
   ndEdit: e => { const s = get('needs', e.dataset.id); formBox('تعديل الاستبانة', [{ k: 'title', label: 'العنوان', req: 1, full: 1, value: s.title }, { k: 'intro', label: 'المقدمة', type: 'textarea', rows: 3, value: s.intro }, { k: 'goal', label: 'هدف الاستبانة', type: 'textarea', rows: 2, value: s.goal }], async v => { await api.patch('needs', s.id, { title: v.title.trim(), intro: v.intro.trim(), goal: (v.goal || '').trim() }); refresh(); }); },
   ndDel: async e => { const s = get('needs', e.dataset.id); if (!await confirmBox('حذف الاستبانة', `ستُحذف «${s.title}» وجميع ردودها (${answers(s.id).length}) نهائيًا.`, 'حذف نهائي')) return; await api.del('needs', s.id); await api.reload('needs_ans').catch(() => {}); ui.id = null; toast('حُذفت الاستبانة وردودها'); refresh(); },
-  ndToggle: async e => { const s = get('needs', e.dataset.id); if (!s.open && !(s.programs || []).length) return toast('أضيفي برنامجًا واحدًا على الأقل قبل فتح الاستبانة', 'bad'); if (!s.open && !await confirmBox('فتح الاستبانة', 'ستظهر الاستبانة للمعلمات، ويصلهن إشعار بأنها مفتوحة لتعبئتها.', 'فتح الاستبانة', false)) return; await api.patch('needs', s.id, { open: !s.open }); toast(s.open ? 'أُغلقت الاستبانة' : 'فُتحت الاستبانة، ووصل إشعار للمعلمات'); refresh(); },
+  ndToggle: async e => { const s = get('needs', e.dataset.id); if (!s.open && !(s.programs || []).length) return toast('إضافة برنامج واحد على الأقل قبل فتح الاستبانة', 'bad'); if (!s.open && !await confirmBox('فتح الاستبانة', 'ستظهر الاستبانة للمعلمات، ويصلهن إشعار بأنها مفتوحة لتعبئتها.', 'فتح الاستبانة', false)) return; await api.patch('needs', s.id, { open: !s.open }); toast(s.open ? 'أُغلقت الاستبانة' : 'فُتحت الاستبانة، ووصل إشعار للمعلمات'); refresh(); },
   ndProg: e => prog(get('needs', e.dataset.id)),
   ndProgEdit: e => { const [s, p] = pair(e); prog(s, p); },
   ndProgDel: async e => { const [s, p] = pair(e); if (!await confirmBox('حذف البرنامج', `سيُحذف «${p.name}» من الاستبانة${answers(s.id).length ? '، ولن يظهر في النتائج' : ''}.`, 'حذف')) return; await api.patch('needs', s.id, { programs: (s.programs || []).filter(q => q.id !== p.id) }); refresh(); },
@@ -146,10 +146,10 @@ export const acts = {
     (s.programs || []).forEach(p => { const v = fd.get('r_' + p.id); if (v !== null) r[p.id] = +v; });
     const miss = (s.programs || []).filter(p => !(p.id in r)).length;
     const fail = m => { er.hidden = false; er.textContent = m; er.scrollIntoView?.({ block: 'center' }); };
-    if (!fd.get('spec') || !fd.get('years') || !fd.get('qual')) return fail('اختاري التخصص وسنوات الخبرة والمؤهل العلمي.');
+    if (!fd.get('spec') || !fd.get('years') || !fd.get('qual')) return fail('اختيار التخصص وسنوات الخبرة والمؤهل العلمي.');
     if (miss) return fail(`بقي ${cnt(miss, 'برنامج واحد', 'برنامجان', 'برامج', 'برنامجًا')} لم تحددي مستوى احتياجك فيه.`);
     try { await api.needsSubmit({ survey: s.id, show: fd.get('show') === 'نعم', spec: fd.get('spec'), grades: fd.getAll('grades'), years: fd.get('years'), qual: fd.get('qual'), ratings: r }); }
-    catch (x) { return fail(x.message || 'تعذر الإرسال، أعيدي المحاولة.'); }
+    catch (x) { return fail(x.message || 'تعذر الإرسال، يُرجى إعادة المحاولة.'); }
     mine = [...(mine || []), s.id]; toast('شكرًا لك، وصلت استبانتك'); refresh(); scrollTo(0, 0);
   },
   ndPdf: async e => {

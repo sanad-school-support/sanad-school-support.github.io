@@ -47,14 +47,14 @@ function editor() {
   const draw = () => {
     const D2 = groupsData();
     put(root, h`
-    <p class="lead">صنّفي المعلمات مرة واحدة: المادة والصفوف واللجان. بعدها تختارين في أي اجتماع «لجنة التميز» أو «معلمات الرياضيات» أو «معلمات الصف الثالث» بضغطة، فتصلهن الدعوة في تقويمهن مع تنبيه.</p>
-    <section class="grpbox"><h3>${ic('award')}اللجان الدائمة</h3><form class="grpc" data-gc>${D2.comms.map(c => h`<input name="cn" data-id="${c.id}" value="${c.n}" aria-label="اسم اللجنة" maxlength="50">`)}<input name="cn" data-id="" placeholder="لجنة جديدة، مثل: لجنة النشاط" aria-label="لجنة جديدة" maxlength="50"><button class="btn ghost mini">${ic('check')}حفظ اللجان</button></form><small class="mut">لحذف لجنة امسحي اسمها ثم احفظي.</small></section>
+    <p class="lead">تصنيف المعلمات مرة واحدة: المادة والصفوف واللجان. بعدها يمكن في أي اجتماع اختيار «لجنة التميز» أو «معلمات الرياضيات» أو «معلمات الصف الثالث» بضغطة، فتصلهن الدعوة في تقويمهن مع تنبيه.</p>
+    <section class="grpbox"><h3>${ic('award')}اللجان الدائمة</h3><form class="grpc" data-gc>${D2.comms.map(c => h`<input name="cn" data-id="${c.id}" value="${c.n}" aria-label="اسم اللجنة" maxlength="50">`)}<input name="cn" data-id="" placeholder="لجنة جديدة، مثل: لجنة النشاط" aria-label="لجنة جديدة" maxlength="50"><button class="btn ghost mini">${ic('check')}حفظ اللجان</button></form><small class="mut">لحذف لجنة مسح اسمها ثم حفظ.</small></section>
     ${T.length ? h`<form data-gt><div class="scroll"><table class="tbl grpt"><thead><tr><th>المعلمة</th><th>المادة</th><th>الصفوف <small class="mut">(م = متوسط)</small></th>${D2.comms.map(c => h`<th>${c.n}</th>`)}</tr></thead><tbody>${T.map(p => { const t = tagOf(p); return h`<tr data-id="${p.id}"><td><b>${p.name}</b></td><td><select name="s" aria-label="مادة ${p.name}"><option value="">غير محددة</option>${[...new Set([...SUBJECTS, t.s].filter(Boolean))].map(s => h`<option ${s === t.s ? raw('selected') : ''}>${s}</option>`)}</select></td><td><span class="grpg">${GRADE_L.map(([k, n]) => h`<label title="${n}"><input type="checkbox" name="g" value="${k}" ${t.g.includes(k) ? raw('checked') : ''}><span>${GS[k]}</span></label>`)}</span></td>${D2.comms.map(c => h`<td><input type="checkbox" name="c" value="${c.id}" aria-label="${p.name} في ${c.n}" ${t.c.includes(c.id) ? raw('checked') : ''}></td>`)}</tr>`; })}</tbody></table></div>
     <div class="acts"><button class="btn">${ic('check')}حفظ التصنيف</button><button class="btn ghost" type="button" data-x>إغلاق</button></div></form>`
-      : h`<p class="mut">لم تسجّل معلمات في سَنَد بعد. يظهر هنا كل حساب معلمة تعتمدينه.</p>`}`);
+      : h`<p class="mut">لم تسجّل معلمات في سَنَد بعد. يظهر هنا كل حساب معلمة معتمد.</p>`}`);
     $('[data-gc]', root).onsubmit = async ev => {
       ev.preventDefault(); const C = $$('input[name=cn]', ev.target).map(i => ({ id: i.dataset.id || 'c' + uid().slice(0, 6), n: clip(i.value, 50) })).filter(c => c.n);
-      if (!C.length) return toast('أبقي لجنة واحدة على الأقل.', 'bad');
+      if (!C.length) return toast('إبقاء لجنة واحدة على الأقل.', 'bad');
       const ids = new Set(C.map(c => c.id)), tags = Object.fromEntries(Object.entries(groupsData().tags).map(([k, t]) => [k, { ...t, c: (t.c || []).filter(x => ids.has(x)) }]));
       try { await save({ comms: C, tags }); toast('حُفظت اللجان'); draw(); } catch (x) { toast(x.message, 'bad'); }
     };

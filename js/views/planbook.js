@@ -226,25 +226,25 @@ export function sections() {
   return [
     { id: 'vision', t: 'رؤيتنا في التحسين والاستدامة', icon: 'bulb', c: '#c9a24a', sub: 'أهمية التحسين وعائده على الطالبات والوطن ورؤية 2030، والتقنية، والمحافظة على التميز', has: true },
     { id: 'vm', t: 'الرؤية والرسالة', icon: 'compass', c: '#2f6fb0', sub: 'الفرق بين الرؤية والرسالة، وكيف تُصاغان للمدرسة والمعلمة، بأمثلة', has: true },
-    { id: 'rank', t: 'ترتيب المؤشرات والمجالات', icon: 'trend', c: '#6d4bb3', sub: 'فرز تصاعدي أو تنازلي، فتعرفين أضعف ما عندك وأقواه', has: P.length > 0 },
+    { id: 'rank', t: 'ترتيب المؤشرات والمجالات', icon: 'trend', c: '#6d4bb3', sub: 'فرز تصاعدي أو تنازلي، لمعرفة أضعف ما عندك وأقواه', has: P.length > 0 },
     { id: 'external', t: 'التقويم الخارجي', icon: 'shield', c: '#1f6fa8', sub: 'صفحات إنفوجرافيك مثل شاشة العرض', has: bookHas('external'), modes: [['b', 'مختصر: النظرة العامة والمجالات'], ['f', 'كامل: كل المجالات ومؤشراتها']] },
     { id: 'self', t: 'التقويم الذاتي', icon: 'eye', c: '#0d7a60', sub: 'صفحات إنفوجرافيك مثل شاشة العرض', has: bookHas('self'), modes: [['b', 'مختصر: النظرة العامة والمجالات'], ['f', 'كامل: كل المجالات ومؤشراتها']] },
     { id: 'nafs', t: 'نتائج نافس', icon: 'award', c: '#c08a1e', sub: 'المواد ومهاراتها لكل صف، إنفوجرافيك', has: bookHas('nafs'), modes: [['b', 'مختصر: النظرة العامة والمواد'], ['f', 'كامل: كل مادة ومهاراتها']] },
     { id: 'gaps', t: 'مناقشة الفجوات', icon: 'search', c: '#8a3b8f', sub: 'متى يكون التقدير الذاتي أعلى من الأثر في الطالبات، وكيف نعالجه، مع فجوات مدرستنا من البيانات', has: P.some(p => p.self != null) },
-    { id: 'swot', t: 'تحليل سوات', icon: 'grid', c: '#b2434b', sub: pk ? `العبارات التي اخترتِها فقط (${pk} من ${sw.length})` : `كل العبارات (${sw.length})، لأنك ما اخترتِ عبارات بعد`, has: sw.length > 0, modes: [['ig', 'إنفوجرافيك'], ['tbl', 'جدول مكتوب']] },
+    { id: 'swot', t: 'تحليل سوات', icon: 'grid', c: '#b2434b', sub: pk ? `العبارات المختارة فقط (${pk} من ${sw.length})` : `كل العبارات (${sw.length})، لعدم اختيار عبارات بعد`, has: sw.length > 0, modes: [['ig', 'إنفوجرافيك'], ['tbl', 'جدول مكتوب']] },
     { id: 'prio', t: 'أولويات التحسين', icon: 'target', c: '#d0612a', sub: 'المؤشرات المختارة في شاشة العرض ونسبها', has: P.some(p => p.main != null && p.main < 90), modes: [['b', 'صفحة الأولويات بنسبها'], ['f', 'مع صفحة لكل أولوية']] },
     ...planRows(), ...toolRows()]; }
 // أداتا مقدّمة خدمة الدعم: «بوصلة الدعم» و«بصمة الأثر»، لمشرفة الدعم فقط
 const normT = t => String(t || '').replace(/[\u064b-\u0652]/g, '').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim();
 const toolRows = () => !can('supervisor', 'observer') ? [] : Object.entries(TK).flatMap(([k, K]) => { const L = all('tools').filter(d => d.kind === k).sort((a, b) => (b.updated || b.created || '').localeCompare(a.updated || a.created || ''));
-  return L.length ? L.map(d => ({ id: 't:' + d.id, t: K.name, icon: K.icon, c: k === 't1' ? '#2f6fb0' : '#8a3b8f', sub: d.title || K.sub, has: true, tool: d })) : [{ id: 't:' + k, t: K.name, icon: K.icon, c: k === 't1' ? '#2f6fb0' : '#8a3b8f', sub: K.sub, has: false, none: 'لا توجد أداة محفوظة بعد. أنشئيها من «أداء مهامي» ثم «أدوات الدعم».' }]; });
+  return L.length ? L.map(d => ({ id: 't:' + d.id, t: K.name, icon: K.icon, c: k === 't1' ? '#2f6fb0' : '#8a3b8f', sub: d.title || K.sub, has: true, tool: d })) : [{ id: 't:' + k, t: K.name, icon: K.icon, c: k === 't1' ? '#2f6fb0' : '#8a3b8f', sub: K.sub, has: false, none: 'لا توجد أداة محفوظة بعد. يُرجى إنشاؤها من «أداء مهامي» ثم «أدوات الدعم».' }]; });
 // الخطط الثلاث تظهر دائمًا للاختيار: الخطة المحفوظة بإجراءاتها، وإن لم توجد يطلع في الملف جدولها فارغًا للتعبئة
 const PIC = { improve: ['trend', '#0d7a60'], support: ['support', '#1f6fa8'], operational: ['gear', '#b9861f'] };
 const planRows = () => Object.keys(ORDER).flatMap(type => { const L = plansOf().filter(p => p.type === type), [icon, c] = PIC[type];
-  return L.length ? L.map(p => ({ id: 'p:' + p.id, t: PLAN[type], icon, c, sub: wordOnly(p) ? `${p.title}، ملف Word يُعاد تنسيقه بخطوط الملف وجداوله` : pdfOnly(p) ? `${p.title}، ملف PDF تُدرج صفحاته كما هي. ارفعيها ملف Word ليُعاد تنسيقها` : `${p.title}، ${cnt(p.items.length, 'إجراء واحد', 'إجراءان', 'إجراءات', 'إجراءً')}`, has: true, p }))
+  return L.length ? L.map(p => ({ id: 'p:' + p.id, t: PLAN[type], icon, c, sub: wordOnly(p) ? `${p.title}، ملف Word يُعاد تنسيقه بخطوط الملف وجداوله` : pdfOnly(p) ? `${p.title}، ملف PDF تُدرج صفحاته كما هي. يُرجى رفعها ملف Word ليُعاد تنسيقها` : `${p.title}، ${cnt(p.items.length, 'إجراء واحد', 'إجراءان', 'إجراءات', 'إجراءً')}`, has: true, p }))
     : [{ id: 'e:' + type, t: PLAN[type], icon, c, sub: 'لا توجد خطة محفوظة بعد، فيطلع في الملف جدولها بأعمدته فارغًا للتعبئة', has: true, empty: type }]; });
 const PH = ['م', 'المؤشر', 'الدرجة', 'الإجراء', 'المسؤولية', 'الفترة', 'مؤشر القياس والمستهدف', 'الشواهد', 'الأثر المتوقع'];
-const emptyPlan = type => [h`<p class="bknote">${ic('edit')}لم تُحفظ ${PLAN[type]} في سَنَد بعد، وهذا جدولها للتعبئة. ابنيها من «الخطط والمبادرات» فتطلع هنا بإجراءاتها.</p>`, { head: PH, w: [3, 14, 6, 22, 11, 8, 13, 10, 13], rows: Array.from({ length: 8 }, (_, i) => [i + 1, '', '', '', '', '', '', '', '']) }];
+const emptyPlan = type => [h`<p class="bknote">${ic('edit')}لم تُحفظ ${PLAN[type]} في سَنَد بعد، وهذا جدولها للتعبئة. يُرجى بناؤها من «الخطط والمبادرات» فتطلع هنا بإجراءاتها.</p>`, { head: PH, w: [3, 14, 6, 22, 11, 8, 13, 10, 13], rows: Array.from({ length: 8 }, (_, i) => [i + 1, '', '', '', '', '', '', '', '']) }];
 
 // اختيارات المشرفة تُحفظ في المتصفح
 const BK = 'sanad-book', DEF = { on: { vision: 1, vm: 1, gaps: 1, rank: 1, external: 1, self: 1, nafs: 1, swot: 1, prio: 1 }, m: {}, rk: { src: 'external', unit: 'ind', order: 'both', n: '5', pos: 'start' }, or: 'l', cv: 'photo', title: 'الخطة المدرسية' };
@@ -256,7 +256,7 @@ const modeOf = (s, x) => s.m[x.id] || x.modes?.[0][0];
 // خطة مرفوعة ملف Word: محتواها كما كتبته، بتنسيق كتاب الخطة
 async function wordParts(f) {
   try { return docParts(await docBlocks(await (await fetch(await api.url(f))).arrayBuffer())); }
-  catch { return [h`<p class="bknote">${ic('file')}تعذر قراءة ملف الخطة. افتحيه من «الخطط والمبادرات» وتأكدي أنه ملف Word بصيغة docx.</p>`]; }
+  catch { return [h`<p class="bknote">${ic('file')}تعذر قراءة ملف الخطة. يُرجى فتحه من «الخطط والمبادرات» والتأكد من أنه ملف Word بصيغة docx.</p>`]; }
 }
 // خطة مرفوعة ملف PDF: كل صفحة منها صورة في الكتاب كما هي
 async function pdfPages(f) {
@@ -264,10 +264,10 @@ async function pdfPages(f) {
     const P = await PDFJS(), buf = await (await fetch(await api.url(f))).arrayBuffer(), doc = await P.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise, out = [];
     for (let i = 1; i <= doc.numPages; i++) { const pg = await doc.getPage(i), vp = pg.getViewport({ scale: 2 }), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise; out.push({ fig: raw(`<img src="${c.toDataURL('image/jpeg', .9)}" style="width:100%;height:100%;display:block" alt="">`), nat: [vp.width / 2, vp.height / 2] }); }
     return out;
-  } catch { return [h`<p class="bknote">${ic('file')}تعذر قراءة ملف الخطة المرفوع. افتحيه من «الخطط والمبادرات» وتأكدي أنه PDF.</p>`]; }
+  } catch { return [h`<p class="bknote">${ic('file')}تعذر قراءة ملف الخطة المرفوع. يُرجى فتحه من «الخطط والمبادرات» والتأكد من أنه PDF.</p>`]; }
 }
 export async function book(s) {
-  const L = sections().filter(x => isOn(s, x)); if (!L.length) throw new Error('اختاري قسمًا واحدًا على الأقل.');
+  const L = sections().filter(x => isOn(s, x)); if (!L.length) throw new Error('اختيار قسم واحد على الأقل.');
   const vi = L.filter(x => x.id === 'vision' || x.id === 'vm'), rk = L.find(x => x.id === 'rank'), body = L.filter(x => !['rank', 'vision', 'vm'].includes(x.id)), S = [...vi, ...(rk ? (s.rk.pos === 'end' ? [...body, rk] : [rk, ...body]) : body)];
   const parts = [], names = [];
   for (const [i, x] of S.entries()) {
@@ -304,9 +304,9 @@ function page() {
     ${x.modes && x.has ? h`<div class="bko"><label class="bkf"><small>${x.id === 'swot' ? 'شكل العرض' : 'التفصيل'}</small>${sel('m:' + x.id, x.modes, modeOf(s, x), o ? '' : raw('disabled'))}</label></div>` : ''}
     ${x.id === 'rank' && x.has ? h`<div class="bko rk">${[['src', 'من أي تقويم؟'], ['unit', 'ماذا نرتب؟'], ['order', 'اتجاه الترتيب'], ['n', 'العدد'], ['pos', 'مكانه في الملف']].map(([k, t]) => h`<label class="bkf"><small>${t}</small>${sel('rk:' + k, RK[k], s.rk[k], o ? '' : raw('disabled'))}</label>`)}</div>` : ''}</div>`; };
   const ob = can('observer');
-  return h`${ob ? head('استعراض الخطة', 'الخطة المدرسية كاملة في ملف واحد بتصميم سَنَد: التقويمات وتحليل سوات والخطط وأدوات الدعم، بغلاف وفهرس. اختر الأقسام ثم اضغط «تصدير PDF».') : head('تصدير الخطة', 'اختاري الأقسام وطريقة عرض كل قسم، ويطلع ملف PDF واحد مرتب بغلاف وبسملة ومقدمة وفهرس وختام، وعبارة تحفيزية أسفل كل صفحة.')}
+  return h`${ob ? head('استعراض الخطة', 'الخطة المدرسية كاملة في ملف واحد بتصميم سَنَد: التقويمات وتحليل سوات والخطط وأدوات الدعم، بغلاف وفهرس. اختيار الأقسام ثم الضغط على «تصدير PDF».') : head('تصدير الخطة', 'اختيار الأقسام وطريقة عرض كل قسم، ويطلع ملف PDF واحد مرتب بغلاف وبسملة ومقدمة وفهرس وختام، وعبارة تحفيزية أسفل كل صفحة.')}
   <section class="card bkpage"><header>${ic('docs')}<h2>الغلاف وشكل الملف</h2></header>
-    <p class="bkcvq">اختاري تصميم الغلاف</p>
+    <p class="bkcvq">اختيار تصميم الغلاف</p>
     <div class="bkcvs" role="radiogroup" aria-label="تصميم الغلاف">${[['photo', 'بالصور', 'مشاهد من المدارس', 'cov-photo.jpg'], ['classic', 'تقليدي', 'بدون صور أشخاص، مع شعار 2030', 'cov-classic.jpg']].map(([v, t, d, img]) => h`<button type="button" class="bkcv${(s.cv === 'classic' ? 'classic' : 'photo') === v ? ' on' : ''}" role="radio" aria-checked="${(s.cv === 'classic' ? 'classic' : 'photo') === v}" data-act="bkCv" data-v="${v}"><img src="icons/${img}" alt="" loading="lazy"><span><b>${ic((s.cv === 'classic' ? 'classic' : 'photo') === v ? 'check' : 'book')}${t}</b><small>${d}</small></span></button>`)}</div>
     ${s.cv !== 'classic' && s.or === 'p' ? h`<small class="mut">غلاف الصور عرضي، ففي الاتجاه الطولي يطلع التقليدي.</small>` : ''}
     <div class="flt">
@@ -330,7 +330,7 @@ async function saveTx(v) {
 export const acts = {
   bookOpen: () => { location.hash = 'export'; },
   bkTx: async f => { const v = Object.fromEntries(TXF.map(([k]) => [k, f.elements[k].value.trim().slice(0, 3000)])); await saveTx(v); },
-  bkTxReset: () => { const f = document.querySelector('[data-bktx]'); if (f) TXF.forEach(([k]) => { f.elements[k].value = TXT[k]; }); toast('رجع النص المقترح. اضغطي «حفظ النصوص» لاعتماده.'); },
+  bkTxReset: () => { const f = document.querySelector('[data-bktx]'); if (f) TXF.forEach(([k]) => { f.elements[k].value = TXT[k]; }); toast('رجع النص المقترح. يُرجى الضغط على «حفظ النصوص» لاعتماده.'); },
   bkOn: e => { const s = st(); s.on[e.dataset.id] = e.checked ? 1 : 0; keep(s); refresh(); },
   bkOpt: e => { const s = st(), [g, k] = e.dataset.k.split(':'); if (g === 'm') s.m[k] = e.value; else if (g === 'rk') s.rk[k] = e.value; else s[g] = e.value; keep(s); if (g !== 'title') refresh(); },
   bkCv: e => { const s = st(); s.cv = e.dataset.v === 'classic' ? 'classic' : 'photo'; keep(s); refresh(); },

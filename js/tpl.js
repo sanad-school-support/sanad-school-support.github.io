@@ -26,7 +26,7 @@ export async function template(type, TYPES) {
     par('البيانات الأساسية:', { bold: true, color: '0D7A60' }), basic, par(''), info, par(''),
     par(`محضر ${TYPES[type][0]}:`, { bold: true, color: '0D7A60' }), mins, par(''),
     par('المشاركات', { bold: true, color: '0D7A60' }), sign, par(''), par('مديرة المدرسة: ........................................        الختم', { bold: true }),
-    par('عبّئي الخانات ثم ارفعي الملف في سَنَد من «اجتماعاتي» ← «رفع محضر معبّأ». لا تغيّري عناوين الجداول حتى يقرأها الموقع بدقة.', { size: 18, color: '7A8A93' }),
+    par('تعبئة الخانات ثم رفع الملف في سَنَد من «اجتماعاتي» ← «رفع محضر معبّأ». مع إبقاء عناوين الجداول كما هي حتى يقرأها الموقع بدقة.', { size: 18, color: '7A8A93' }),
   ] }] });
   await saveBlob(`قالب ${TYPES[type][0]} - سند.docx`, await Packer.toBlob(doc));
 }
@@ -53,7 +53,7 @@ const time = s => { const m = /(\d{1,2})[:.](\d{2})\s*(ص|م|صباح|مساء)?
 export async function readMinutes(file, TYPES) {
   if (/\.pdf$/i.test(file.name || '') || /pdf/.test(file.type || '')) return readMinutesPdf(file, TYPES);
   const Z = await lib(CDN + 'jszip@3.10.1/dist/jszip.min.js', 'JSZip'), zip = await Z.loadAsync(await file.arrayBuffer());
-  const xml = await zip.file('word/document.xml')?.async('string'); if (!xml) throw new Error('هذا الملف ليس ملف Word بصيغة docx. احفظيه بصيغة docx ثم ارفعيه.');
+  const xml = await zip.file('word/document.xml')?.async('string'); if (!xml) throw new Error('هذا الملف ليس ملف Word بصيغة docx. يُرجى حفظه بصيغة docx ثم رفعه.');
   const doc = new DOMParser().parseFromString(xml, 'application/xml'), core = await zip.file('docProps/core.xml')?.async('string') || '';
   const out = { goals: [], axes: [], guides: [], recs: [] }, all = paras(doc.documentElement).join('\n');
   // النوع: من قالب سَنَد، أو من العلامة بجانب اسم النوع
@@ -102,6 +102,6 @@ async function readMinutesPdf(file, TYPES) {
   for (const k of ['place', 'target', 'notes']) if (buf[k]?.length) out[k] = buf[k].filter(x => !empty(x)).join('\n');
   const all = text.join('\n'); out.type = Object.entries(TYPES).find(([, v]) => new RegExp(`[☑✓✔☒■]\\s*${v[0].replace(/[/]/g, '.')}`).test(all))?.[0] || 'meeting';
   const missing = [['title', 'الموضوع'], ['date', 'التاريخ'], ['goals', 'الهدف'], ['axes', 'المحاور']].filter(([k]) => !(Array.isArray(out[k]) ? out[k].length : out[k])).map(x => x[1]);
-  if (missing.length === 4) throw new Error('لم أجد بيانات المحضر في ملف PDF. احفظي قالب سَنَد المعبّأ PDF من Word دون تغيير عناوينه، أو ارفعيه Word.');
+  if (missing.length === 4) throw new Error('لم أجد بيانات المحضر في ملف PDF. يُرجى حفظ قالب سَنَد المعبّأ PDF من Word دون تغيير عناوينه، أو رفعه Word.');
   return { m: out, missing, sanad: /سند/.test(norm(all).replace(/\s/g, '')) && /الهدفمنالتنفيذ/.test(norm(all).replace(/\s/g, '')) };
 }

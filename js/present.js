@@ -28,7 +28,7 @@ function slide() {
   const d = P.deck, [si, shown] = P.steps[P.step], sl = P.built.slides[si];
   const head = h`<header class="pvh"><div><small>${d.school || ''}</small><b>${d.title}</b></div>${d.logo !== false ? h`<span class="pvlogo">${LOGO}<b>سَنَد</b></span>` : ''}</header>`;
   if (sl.kind === 'cover') return h`<div class="pvs pvcover">${head}<div class="pvc"><span class="pvplay">${ic('play')}</span><h1>${d.title}</h1>${d.sub ? h`<p>${d.sub}</p>` : ''}
-    <div class="pvchips">${d.sections.map(s => h`<span style="${sty(s)}">${badge(s)}<b>${s.t}</b><em>${s.items.length}</em></span>`)}</div></div><footer class="pvf"><span>${d.date || ''}</span><span>اضغطي المسافة أو السهم للبدء</span></footer></div>`;
+    <div class="pvchips">${d.sections.map(s => h`<span style="${sty(s)}">${badge(s)}<b>${s.t}</b><em>${s.items.length}</em></span>`)}</div></div><footer class="pvf"><span>${d.date || ''}</span><span>الضغط على المسافة أو السهم للبدء</span></footer></div>`;
   if (sl.kind === 'end') return h`<div class="pvs pvcover pvend">${head}<div class="pvc"><h1>${d.endTitle || 'شكرًا لكن'}</h1><p>${d.endSub || 'نتحاور في هذه النقاط ونبني عليها خطواتنا القادمة.'}</p>
     <div class="pvchips">${d.sections.map(s => h`<span style="${sty(s)}">${badge(s)}<b>${s.t}</b><em>${s.items.length}</em></span>`)}</div></div><footer class="pvf"><span></span><span>أُعد عبر منصة سَنَد للدعم المدرسي</span></footer></div>`;
   const s = d.sections[sl.si];
@@ -62,13 +62,13 @@ function close() { stop(); $('#pvx')?.remove(); removeEventListener('keydown', k
 function choose(deck, pre) {
   const G = deck.groups.filter(g => deck.sections.some(s => s.items.some(i => i.gid === g.id))); if (G.length < 2) return start(deck);
   const n = id => deck.sections.reduce((a, s) => a + s.items.filter(i => i.gid === id).length, 0);
-  document.body.insertAdjacentHTML('beforeend', String(h`<div id="pvpick" class="veil" role="dialog" aria-modal="true" aria-label="اختيار المجالات للعرض"><form class="pvpk card"><header>${ic('play')}<h2>ماذا تعرضين؟</h2></header><p class="mut">اختاري المجالات، وكل مجال يظهر في العرض بلونه.</p>
+  document.body.insertAdjacentHTML('beforeend', String(h`<div id="pvpick" class="veil" role="dialog" aria-modal="true" aria-label="اختيار المجالات للعرض"><form class="pvpk card"><header>${ic('play')}<h2>ماذا تعرضين؟</h2></header><p class="mut">اختيار المجالات، وكل مجال يظهر في العرض بلونه.</p>
     <label class="pvall"><input type="checkbox" data-all checked>كل المجالات</label><div class="pvgs">${G.map(g => h`<label style="--dc:${g.c}"><input type="checkbox" value="${g.id}" ${!pre || pre === g.id ? 'checked' : ''}><i></i><b>${g.name}</b><em>${n(g.id)}</em></label>`)}</div>
-    <footer class="row"><button class="btn gold" type="submit">${ic('play')}ابدأ العرض</button><button class="btn ghost" type="button" data-x>إلغاء</button></footer></form></div>`));
+    <footer class="row"><button class="btn gold" type="submit">${ic('play')}بدء العرض</button><button class="btn ghost" type="button" data-x>إلغاء</button></footer></form></div>`));
   const box = $('#pvpick'), all = box.querySelector('[data-all]'), cbs = [...box.querySelectorAll('.pvgs input')], sync = () => { all.checked = cbs.every(c => c.checked); };
   sync(); all.addEventListener('change', () => cbs.forEach(c => { c.checked = all.checked; })); cbs.forEach(c => c.addEventListener('change', sync));
   box.querySelector('[data-x]').addEventListener('click', () => box.remove());
-  box.querySelector('form').addEventListener('submit', e => { e.preventDefault(); const on = new Set(cbs.filter(c => c.checked).map(c => c.value)); if (!on.size) return toast('اختاري مجالًا واحدًا على الأقل');
+  box.querySelector('form').addEventListener('submit', e => { e.preventDefault(); const on = new Set(cbs.filter(c => c.checked).map(c => c.value)); if (!on.size) return toast('اختيار مجال واحد على الأقل');
     const names = G.filter(g => on.has(g.id)).map(g => g.name); box.remove();
     start({ ...deck, title: deck.title + (on.size < G.length ? ` · ${names.join('، ')}` : ''), sections: deck.sections.map(s => ({ ...s, items: s.items.filter(i => on.has(i.gid)) })) }); });
 }

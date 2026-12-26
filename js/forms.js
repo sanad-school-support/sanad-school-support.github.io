@@ -38,7 +38,7 @@ export async function gridTemplate(spec) {
     kids.push(T([new TableRow({ tableHeader: true, children: s.cols.map(([l, w]) => cell(par(l, { bold: true, color: 'FFFFFF', center: 1, size: 20 }), { w: w * 100 / s.cols.reduce((a, [, x]) => a + x, 0), fill: '0C3B43' })) }),
       ...Array.from({ length: s.rows || 8 }, (_, i) => new TableRow({ children: s.cols.map(([l, w], j) => cell(par(j === 0 && l === 'م' ? String(i + 1) : '', { center: j === 0, size: 20 }), { w: w * 100 / s.cols.reduce((a, [, x]) => a + x, 0) })) }))], s.cols.map(([, w]) => w)), par(''));
   }
-  kids.push(par(spec.foot || 'أضيفي صفوفًا في أي جدول عند الحاجة، ولا تغيّري عناوين الجداول وأعمدتها حتى يقرأها الموقع بدقة.', { size: 18, color: '7A8A93' }));
+  kids.push(par(spec.foot || 'إضافة صفوف في أي جدول عند الحاجة، مع إبقاء عناوين الجداول وأعمدتها كما هي حتى يقرأها الموقع بدقة.', { size: 18, color: '7A8A93' }));
   const doc = new Document({ creator: 'سَنَد للدعم المدرسي', title: spec.title, keywords: `sanad-template-v1 ${spec.key}`, styles: { default: { document: { run: { font: F, rightToLeft: true } } } },
     sections: [{ properties: { page: { size: land ? { orientation: PageOrientation.LANDSCAPE } : undefined, margin: { top: 700, bottom: 700, left: 700, right: 700 } } }, children: kids }] });
   await saveBlob(`${spec.file || spec.title} - سند.docx`, await Packer.toBlob(doc));
@@ -46,10 +46,10 @@ export async function gridTemplate(spec) {
 
 /** يقرأ ملف Word: المفتاح، والبيانات الأساسية، وكل جدول بعنوانه وأعمدته وصفوفه المعبّأة */
 export async function readGrid(file, spec, onProg) {
-  if (/\.pdf$/i.test(file.name || '') || /pdf/.test(file.type || '')) { if (!spec) throw new Error('ارفعي ملف Word بصيغة docx.'); const g = await readGridPdf(file, spec, onProg); if (!g.tables.length) throw new Error('لم أجد جداول القالب في ملف PDF. احفظي القالب المعبّأ PDF من Word دون تغيير عناوينه، أو ارفعيه Word.'); return g; }
-  if (!/\.docx$/i.test(file.name || '') && file.type && !/wordprocessingml/.test(file.type)) throw new Error('ارفعي ملف Word بصيغة docx أو PDF.');
+  if (/\.pdf$/i.test(file.name || '') || /pdf/.test(file.type || '')) { if (!spec) throw new Error('رفع ملف Word بصيغة docx.'); const g = await readGridPdf(file, spec, onProg); if (!g.tables.length) throw new Error('لم أجد جداول القالب في ملف PDF. يُرجى حفظ القالب المعبّأ PDF من Word دون تغيير عناوينه، أو رفعه Word.'); return g; }
+  if (!/\.docx$/i.test(file.name || '') && file.type && !/wordprocessingml/.test(file.type)) throw new Error('رفع ملف Word بصيغة docx أو PDF.');
   const Z = await lib(CDN + 'jszip@3.10.1/dist/jszip.min.js', 'JSZip'); let zip;
-  try { zip = await Z.loadAsync(await file.arrayBuffer()); } catch { throw new Error('تعذر فتح الملف. احفظيه في Word بصيغة docx ثم ارفعيه.'); }
+  try { zip = await Z.loadAsync(await file.arrayBuffer()); } catch { throw new Error('تعذر فتح الملف. يُرجى حفظه في Word بصيغة docx ثم رفعه.'); }
   const xml = await zip.file('word/document.xml')?.async('string'); if (!xml) throw new Error('هذا الملف ليس ملف Word بصيغة docx.');
   const core = await zip.file('docProps/core.xml')?.async('string') || '', doc = new DOMParser().parseFromString(xml, 'application/xml');
   const txt = p => [...p.getElementsByTagNameNS(W, 't')].map(t => t.textContent).join('').replace(/[\u200e\u200f]/g, '').trim();
@@ -80,7 +80,7 @@ export function review(title, intro, head, rows, save, ok = 'حفظ') {
   const m = modal(title, h`<p class="lead">${intro}</p><div class="rvw"><table class="rvt"><thead><tr><th><input type="checkbox" data-all checked aria-label="تحديد الكل"></th>${head.map(x => h`<th>${x}</th>`)}</tr></thead><tbody>${rows.map((r, i) => h`<tr><td><input type="checkbox" data-i="${i}" checked aria-label="اختيار الصف ${i + 1}"></td>${r.cells.map(c => h`<td>${c}</td>`)}</tr>`)}</tbody></table></div><div class="err" role="alert" hidden></div><div class="acts"><button class="btn" data-ok>${ic('check')}${ok}</button><button class="btn ghost" data-x>إلغاء</button></div>`, { wide: true });
   const el = m.el, er = $('.err', el), b = $('[data-ok]', el);
   $('[data-all]', el).onchange = e => $$('[data-i]', el).forEach(x => { x.checked = e.target.checked; });
-  b.onclick = async () => { const P = $$('[data-i]', el).filter(x => x.checked).map(x => rows[+x.dataset.i]); if (!P.length) { er.hidden = false; er.textContent = 'اختاري صفًا واحدًا على الأقل.'; return; } b.disabled = true; er.hidden = true; try { await save(P); m.close(); } catch (x) { console.error(x); er.hidden = false; er.textContent = x.message; } finally { b.disabled = false; } };
+  b.onclick = async () => { const P = $$('[data-i]', el).filter(x => x.checked).map(x => rows[+x.dataset.i]); if (!P.length) { er.hidden = false; er.textContent = 'اختيار صف واحد على الأقل.'; return; } b.disabled = true; er.hidden = true; try { await save(P); m.close(); } catch (x) { console.error(x); er.hidden = false; er.textContent = x.message; } finally { b.disabled = false; } };
   return m;
 }
 /** يقرأ الخيار المؤشَّر في سطر الاختيارات (☑ أو ✓ أو X قبله)، أو الخيار الوحيد الباقي إن حُذف غيره */

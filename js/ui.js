@@ -87,7 +87,7 @@ export function pickDate(cur, onPick, title = 'اختيار التاريخ') {
   const GM = new Intl.DateTimeFormat('ar-EG-u-ca-gregory-nu-latn', { month: 'long', year: 'numeric' }), HMn = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn', { month: 'long' });
   const hy = hparts(t0), yrs = Array.from({ length: 9 }, (_, i) => hy.y - 4 + i);
   const box = modal(title, h`<div class="dp"><header><button type="button" class="icb" data-mv="-1" aria-label="الشهر السابق">${ic('back')}</button><div><b data-gm></b><small data-hm></small></div><button type="button" class="icb" data-mv="1" aria-label="الشهر التالي">${ic('go')}</button></header><div class="dpg" data-grid></div>
-  <form class="dph" data-h><span>أو اكتبي التاريخ الهجري:</span><select aria-label="اليوم الهجري" name="d">${Array.from({ length: 30 }, (_, i) => h`<option ${i + 1 === hy.d ? raw('selected') : ''}>${i + 1}</option>`)}</select><select aria-label="الشهر الهجري" name="m">${HMONTHS.map((x, i) => h`<option value="${i + 1}" ${i + 1 === hy.m ? raw('selected') : ''}>${x}</option>`)}</select><select aria-label="السنة الهجرية" name="y">${yrs.map(y => h`<option ${y === hy.y ? raw('selected') : ''}>${y}</option>`)}</select><button class="btn mini">اختيار</button></form><p class="err" data-e hidden></p></div>`);
+  <form class="dph" data-h><span>أو كتابة التاريخ الهجري:</span><select aria-label="اليوم الهجري" name="d">${Array.from({ length: 30 }, (_, i) => h`<option ${i + 1 === hy.d ? raw('selected') : ''}>${i + 1}</option>`)}</select><select aria-label="الشهر الهجري" name="m">${HMONTHS.map((x, i) => h`<option value="${i + 1}" ${i + 1 === hy.m ? raw('selected') : ''}>${x}</option>`)}</select><select aria-label="السنة الهجرية" name="y">${yrs.map(y => h`<option ${y === hy.y ? raw('selected') : ''}>${y}</option>`)}</select><button class="btn mini">اختيار</button></form><p class="err" data-e hidden></p></div>`);
   const el = box.el, done = v => { box.close(); onPick(v); };
   const draw = () => {
     const n = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate(), D = Array.from({ length: n }, (_, i) => new Date(m.getFullYear(), m.getMonth(), i + 1)), sel = cur && iso(day(cur)), now = iso(today());
@@ -95,7 +95,7 @@ export function pickDate(cur, onPick, title = 'اختيار التاريخ') {
     put($('[data-grid]', el), h`${['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'].map(x => h`<span class="d">${x}</span>`)}${Array.from({ length: m.getDay() }, () => h`<span></span>`)}${D.map(d => { const s = iso(d); return h`<button type="button" data-day="${s}" class="${s === sel ? 'on' : ''} ${s === now ? 'now' : ''}" aria-label="${wd(d)} ${fmt(d)}"><b>${d.getDate()}</b><small>${hparts(d).d}</small></button>`; })}`);
   };
   el.addEventListener('click', e => { const b = e.target.closest('[data-mv],[data-day]'); if (!b) return; if (b.dataset.day) return done(b.dataset.day); m = new Date(m.getFullYear(), m.getMonth() + +b.dataset.mv, 1); draw(); });
-  $('[data-h]', el).onsubmit = e => { e.preventDefault(); const f = e.target.elements, v = fromHijri(+f.y.value, +f.m.value, +f.d.value), er = $('[data-e]', el); if (!v || hparts(v).d !== +f.d.value) { er.hidden = false; er.textContent = 'هذا الشهر الهجري لا يحتوي هذا اليوم. اختاري يومًا آخر.'; return; } done(v); };
+  $('[data-h]', el).onsubmit = e => { e.preventDefault(); const f = e.target.elements, v = fromHijri(+f.y.value, +f.m.value, +f.d.value), er = $('[data-e]', el); if (!v || hparts(v).d !== +f.d.value) { er.hidden = false; er.textContent = 'هذا الشهر الهجري لا يحتوي هذا اليوم. يُرجى اختيار يوم آخر.'; return; } done(v); };
   draw();
 }
 // كل حقل تاريخ: زر التقويم، وسطر يعرض المقابل الهجري
@@ -148,7 +148,7 @@ export function formBox(title, fields, submit, { ok = 'حفظ', intro, wide } = 
   const fm = $('form', m.el), er = $('.err', fm), b = $('[type=submit]', fm);
   fm.onsubmit = async e => {
     e.preventDefault(); const bad = [...fm.elements].find(x => x.willValidate && !x.checkValidity());
-    if (bad) { er.hidden = false; er.textContent = `راجعي حقل «${fm.querySelector(`label[for="${bad.id}"]`)?.textContent.replace('*', '').trim()}».`; bad.focus(); sound('err'); return; }
+    if (bad) { er.hidden = false; er.textContent = `مراجعة حقل «${fm.querySelector(`label[for="${bad.id}"]`)?.textContent.replace('*', '').trim()}».`; bad.focus(); sound('err'); return; }
     b.disabled = true; const t = b.textContent; b.textContent = 'جارٍ الحفظ…'; er.hidden = true;
     try { await submit(readForm(fm), s => { b.textContent = s; }); m.close(); } catch (x) { console.error(x); er.hidden = false; er.textContent = arErr(x); sound('err'); } finally { b.disabled = false; b.textContent = t; }
   };
@@ -189,7 +189,7 @@ export async function saveBlob(name, blob) {
 }
 export const csv = rows => new Blob(['\ufeff' + rows.map(r => r.map(c => { let s = String(c ?? ''); if (/^[=+\-@]/.test(s) && isNaN(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; }).join(',')).join('\r\n')], { type: 'text/csv' });
 const libs = {};
-export const lib = (u, g) => globalThis[g] ? Promise.resolve(globalThis[g]) : (libs[u] ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = () => ok(globalThis[g]); s.onerror = () => { delete libs[u]; no(new Error('تعذر تحميل مكتبة مطلوبة. تحققي من الاتصال.')); }; document.head.append(s); }));
+export const lib = (u, g) => globalThis[g] ? Promise.resolve(globalThis[g]) : (libs[u] ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = () => ok(globalThis[g]); s.onerror = () => { delete libs[u]; no(new Error('تعذر تحميل مكتبة مطلوبة. يُرجى التحقق من الاتصال.')); }; document.head.append(s); }));
 // ───── الإملاء بالصوت (التعرف على الكلام في Chrome وSafari، يحتاج اتصالًا بالإنترنت) ─────
 const SR = () => globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition;
 let rec = null;
@@ -199,15 +199,15 @@ document.addEventListener('click', e => {
   const inp = document.getElementById(b.dataset.mic), R = SR(); if (!inp || !R) return;
   const r = new R(); r.lang = 'ar-SA'; r.continuous = true; r.interimResults = false; r.btn = b; rec = r; b.classList.add('on'); b.setAttribute('aria-pressed', 'true');
   r.onresult = ev => { for (let i = ev.resultIndex; i < ev.results.length; i++) if (ev.results[i].isFinal) { const t = ev.results[i][0].transcript.trim(); if (!t) continue; const v = inp.value; inp.value = v + (v && !/\s$/.test(v) ? (inp.tagName === 'TEXTAREA' ? '\n' : ' ') : '') + t; inp.dispatchEvent(new Event('input', { bubbles: true })); } };
-  r.onerror = ev => { if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') toast('اسمحي للمتصفح باستخدام الميكروفون لهذا الموقع.', 'bad'); else if (ev.error === 'network') toast('الإملاء يحتاج اتصالًا بالإنترنت.', 'bad'); };
+  r.onerror = ev => { if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') toast('السماح للمتصفح باستخدام الميكروفون لهذا الموقع.', 'bad'); else if (ev.error === 'network') toast('الإملاء يحتاج اتصالًا بالإنترنت.', 'bad'); };
   r.onend = () => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); if (rec === r) rec = null; };
   try { r.start(); sound('enter'); } catch { r.onend(); }
 });
 // ───── التوقيع بالإصبع أو القلم (الجوال والآيباد) أو الفأرة ─────
 export const signPad = (title, intro = '') => new Promise(res => {
   let out = null;
-  const m = modal(title, h`${intro ? h`<p class="lead">${intro}</p>` : ''}<canvas class="sgp" width="900" height="360" aria-label="مساحة التوقيع: وقّعي بإصبعك أو بالقلم"></canvas><p class="mut sm">وقّعي داخل الإطار بإصبعك أو بالقلم.</p><div class="acts"><button class="btn" type="button" data-ok disabled>${ic('check')}حفظ التوقيع</button><button class="btn ghost" type="button" data-clr>مسح وإعادة</button><button class="btn ghost" type="button" data-up>${ic('up')}رفع صورة توقيع من ورقة</button><button class="btn ghost" type="button" data-x>إلغاء</button></div><p class="mut sm">لا تستطيعين التوقيع على الشاشة؟ وقّعي على ورقة وصوّريها، وتُزال خلفيتها تلقائيًا.</p>`, { wide: true, onClose: () => res(out) });
-  $('[data-up]', m.el).onclick = async () => { const { pickImage, cutBox } = await import('./imgcut.js'); const f = await pickImage(); if (!f) return; const s = await cutBox(f, { title: 'توقيع من صورة', intro: 'هذا توقيعك بعد إزالة خلفية الورقة. عدّلي القوة إن احتاج، ثم احفظيه.', kind: 'sign', ok: 'حفظ التوقيع' }); if (s) { out = s; m.close(); } };
+  const m = modal(title, h`${intro ? h`<p class="lead">${intro}</p>` : ''}<canvas class="sgp" width="900" height="360" aria-label="مساحة التوقيع: التوقيع بإصبعك أو بالقلم"></canvas><p class="mut sm">توقيع داخل الإطار بإصبعك أو بالقلم.</p><div class="acts"><button class="btn" type="button" data-ok disabled>${ic('check')}حفظ التوقيع</button><button class="btn ghost" type="button" data-clr>مسح وإعادة</button><button class="btn ghost" type="button" data-up>${ic('up')}رفع صورة توقيع من ورقة</button><button class="btn ghost" type="button" data-x>إلغاء</button></div><p class="mut sm">لا يمكن التوقيع على الشاشة؟ التوقيع على ورقة وتصويرها، وتُزال خلفيتها تلقائيًا.</p>`, { wide: true, onClose: () => res(out) });
+  $('[data-up]', m.el).onclick = async () => { const { pickImage, cutBox } = await import('./imgcut.js'); const f = await pickImage(); if (!f) return; const s = await cutBox(f, { title: 'توقيع من صورة', intro: 'هذا توقيعك بعد إزالة خلفية الورقة. يُرجى تعديل القوة إن احتاج، ثم حفظه.', kind: 'sign', ok: 'حفظ التوقيع' }); if (s) { out = s; m.close(); } };
   const c = $('canvas', m.el), x = c.getContext('2d'), ok = $('[data-ok]', m.el); let on = false, last;
   const pen = () => { x.lineWidth = 5; x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = x.fillStyle = '#0c2a4a'; }; pen();
   const pt = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; };

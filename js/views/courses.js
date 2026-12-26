@@ -24,24 +24,24 @@ const meta = c => h`<div class="csmeta"><span>${ic('cal')}${when(c)}</span>${c.t
 function myState(c) {
   const x = certOf(c), q = quizOf('courses', c.id);
   if (x) return tag(...ST[x.status]);
-  if (q) return passed('courses', c.id) ? tag('اجتزتِ الأسئلة', 'g') : tag('أسئلة الدورة بانتظارك', 'gold');
-  return ended(c) ? tag('اطلبي شهادتك', 'gold') : tag('قادمة');
+  if (q) return passed('courses', c.id) ? tag('تم اجتياز الأسئلة', 'g') : tag('أسئلة الدورة بانتظارك', 'gold');
+  return ended(c) ? tag('طلب شهادتك', 'gold') : tag('قادمة');
 }
 const card = c => h`<button class="cscard hov" data-act="csOpen" data-id="${c.id}"><div class="row">${tag(TYPE[c.type], c.type === 'course' ? '' : 'gold')}${can('teacher') ? myState(c) : can('principal', 'supervisor') ? (n => n ? tag(cnt(n, 'شهادة بانتظار الاعتماد', 'شهادتان بانتظار الاعتماد', 'شهادات بانتظار الاعتماد', 'شهادة بانتظار الاعتماد'), 'gold') : '')(certs(c).filter(x => x.status === 'pending').length) : ''}</div><h3>${c.title}</h3>${meta(c)}</button>`;
 function html() {
   const c = get('courses', ui.id); if (c) return course(c);
   const C = all('courses').filter(x => !x.hidden).sort((a, b) => (b.start || '').localeCompare(a.start || '')), P = can('principal') ? pending() : [];
   const M = can('teacher') ? all('course_certs').filter(x => x.toId === S.me.id) : can('supervisor') ? all('course_certs').filter(x => x.kind === 'thanks' && x.toId === S.me.id) : [];
-  return h`${head('الدورات والورش التزامنية', can('teacher') ? 'بعد حضورك الدورة أجيبي عن أسئلتها، فتصدر شهادة حضورك وتصل إلى مديرة المدرسة لاعتمادها.' : can('principal') ? 'اعتمدي شهادات الحضور بتوقيعك وختم المدرسة، وأصدري شهادة الشكر لمقدمة الدورة.' : 'الدورات والورش المباشرة، وشهادات الحضور التي تعتمدها مديرة المدرسة.', can('supervisor', 'principal') && !viewing() ? btn('csNew', 'دورة أو ورشة جديدة', 'plus') : '')}
+  return h`${head('الدورات والورش التزامنية', can('teacher') ? 'بعد حضورك الدورة تلزم الإجابة عن أسئلتها، فتصدر شهادة حضورك وتصل إلى مديرة المدرسة لاعتمادها.' : can('principal') ? 'اعتماد شهادات الحضور بتوقيعك وختم المدرسة، وإصدار شهادة الشكر لمقدمة الدورة.' : 'الدورات والورش المباشرة، وشهادات الحضور التي تعتمدها مديرة المدرسة.', can('supervisor', 'principal') && !viewing() ? btn('csNew', 'دورة أو ورشة جديدة', 'plus') : '')}
   ${P.length ? h`<section class="card"><header>${ic('award')}<h2>شهادات بانتظار اعتمادك</h2><span class="tag gold sp">${P.length}</span></header>${P.map(x => h`<div class="csrow"><span><b>${x.toName}</b><br><small class="mut">${x.title}، ${x.type === 'course' ? 'دورة' : 'ورشة'} ${hnum(x.start)}</small></span><span class="row">${btn('csView', 'معاينة', 'eye', { id: x.id, cls: 'ghost mini' })}${btn('csApprove', 'اعتماد', 'check', { id: x.id, cls: 'mini' })}${btn('csReturn', 'إعادة', 'back', { id: x.id, cls: 'ghost mini' })}</span></div>`)}${P.length > 1 ? h`<div class="acts">${btn('csApprove', `اعتماد الكل (${P.length})`, 'check', { id: '*', cls: 'gold' })}</div>` : ''}</section>` : ''}
   ${M.length ? h`<section class="card"><header>${ic('award')}<h2>شهاداتي</h2></header>${M.map(x => h`<div class="csrow"><span><b>${x.title}</b><br><small class="mut">${x.kind === 'thanks' ? 'شهادة شكر وتقدير' : 'شهادة حضور'}</small></span><span class="row">${tag(...ST[x.status])}${x.status === 'approved' ? btn('csCert', 'تحميل', 'down', { id: x.id, cls: 'gold mini' }) : ''}</span></div>`)}</section>` : ''}
-  ${C.length ? h`<div class="csg">${C.map(card)}</div>` : empty('award', 'لا توجد دورات بعد', can('supervisor', 'principal') ? 'أضيفي دورة أو ورشة، ثم أسئلتها، لتصدر شهادات الحضور.' : 'ستظهر الدورات والورش هنا فور إضافتها.')}`;
+  ${C.length ? h`<div class="csg">${C.map(card)}</div>` : empty('award', 'لا توجد دورات بعد', can('supervisor', 'principal') ? 'إضافة دورة أو ورشة، ثم أسئلتها، لتصدر شهادات الحضور.' : 'ستظهر الدورات والورش هنا فور إضافتها.')}`;
 }
 function course(c) {
   const ed = editor(c) && !viewing(), q = quizOf('courses', c.id), x = can('teacher') && certOf(c), L = certs(c), th = thanksOf(c);
   const teacher = () => {
     if (x) return h`<div class="row">${tag(...ST[x.status])}${x.status === 'approved' ? h`${btn('csCert', 'تحميل الشهادة', 'down', { id: x.id, cls: 'gold' })}${btn('csCert', 'طباعة', 'print', { id: x.id, data: 'print', cls: 'ghost' })}` : btn('csView', 'معاينة الشهادة', 'eye', { id: x.id, cls: 'ghost' })}</div>${x.status === 'returned' ? h`<p class="err">${x.note ? h`<b>ملاحظة المديرة:</b> ${x.note}` : 'أعادت المديرة الشهادة.'}</p>${btn('csAgain', 'إعادة الطلب', 'go', { id: c.id })}` : ''}`;
-    if (q) return passed('courses', c.id) ? btn('csReq', 'إرسال شهادتي للاعتماد', 'award', { id: c.id, cls: 'gold' }) : h`<p>أجيبي عن أسئلة الدورة، وبعد اجتيازها تصدر شهادتك وتصل إلى المديرة.</p>${btn('quizTake', 'أسئلة الدورة', 'star', { id: c.id, data: 'courses', cls: 'gold' })}`;
+    if (q) return passed('courses', c.id) ? btn('csReq', 'إرسال شهادتي للاعتماد', 'award', { id: c.id, cls: 'gold' }) : h`<p>الإجابة عن أسئلة الدورة، وبعد اجتيازها تصدر شهادتك وتصل إلى المديرة.</p>${btn('quizTake', 'أسئلة الدورة', 'star', { id: c.id, data: 'courses', cls: 'gold' })}`;
     return ended(c) ? btn('csReq', 'طلب شهادة الحضور', 'award', { id: c.id, cls: 'gold' }) : h`<p class="mut">تُطلب الشهادة بعد انتهاء الدورة.</p>`;
   };
   return h`<header class="vh"><div class="row"><button class="btn bk" data-act="csOpen" data-id="">${ic('back')}الدورات</button><h1>${c.title}</h1>${tag(TYPE[c.type], c.type === 'course' ? '' : 'gold')}</div><div class="acts">${ed ? h`${btn('csEdit', 'تعديل', 'edit', { id: c.id, cls: 'ghost' })}${btn('csDel', 'حذف', 'trash', { id: c.id, cls: 'ghost' })}` : ''}</div></header>
@@ -55,15 +55,15 @@ function course(c) {
 const fields = c => [
   { k: 'type', label: 'النوع', type: 'select', options: [['workshop', 'ورشة عمل (يوم واحد)'], ['course', 'دورة تدريبية (أكثر من يوم)']], value: c?.type || 'workshop' },
   { k: 'title', label: 'العنوان', req: 1, full: 1, value: c?.title },
-  { k: 'presenter', label: 'مقدمة الدورة', req: 1, value: c?.presenter ?? (can('supervisor') ? 'أ. ' + S.me.name : ''), hint: 'كما تريدين أن يظهر في الشهادة.' },
+  { k: 'presenter', label: 'مقدمة الدورة', req: 1, value: c?.presenter ?? (can('supervisor') ? 'أ. ' + S.me.name : ''), hint: 'كما يظهر في الشهادة.' },
   { k: 'mine', label: 'أنا مقدمة هذه الدورة', type: 'checkbox', value: c ? c.presenterId === S.me.id : can('supervisor') },
   { k: 'start', label: 'التاريخ (أو تاريخ البداية)', type: 'date', req: 1, value: c?.start },
   { k: 'end', label: 'تاريخ النهاية (للدورة فقط)', type: 'date', value: c?.type === 'course' ? c.end : '' },
-  { k: 'hours', label: 'عدد الساعات التدريبية', type: 'number', value: c?.hours, attr: { min: 0, step: 'any' }, hint: 'اتركيه فارغًا ليُحسب اليوم التدريبي بخمس ساعات.' },
+  { k: 'hours', label: 'عدد الساعات التدريبية', type: 'number', value: c?.hours, attr: { min: 0, step: 'any' }, hint: 'تركه فارغًا ليُحسب اليوم التدريبي بخمس ساعات.' },
   { k: 'link', label: 'رابط الحضور (اختياري)', type: 'url', value: c?.link, full: 1 },
   { k: 'desc', label: 'وصف مختصر (اختياري)', type: 'textarea', rows: 2, value: c?.desc },
 ];
-const clean = (v, c) => { const { mine: me, ...d } = v; if (d.type === 'course' && !d.end) throw new Error('اختاري تاريخ نهاية الدورة'); if (d.type === 'course' && d.end < d.start) throw new Error('تاريخ النهاية قبل تاريخ البداية'); const end = d.type === 'course' ? d.end : d.start, days = Math.round((Date.parse(end) - Date.parse(d.start)) / 864e5) + 1; return { ...d, hours: d.hours ?? days * 5, end, presenterId: me ? S.me.id : (c?.presenterId === S.me.id ? null : c?.presenterId ?? null), psign: c?.psign || null }; };
+const clean = (v, c) => { const { mine: me, ...d } = v; if (d.type === 'course' && !d.end) throw new Error('اختيار تاريخ نهاية الدورة'); if (d.type === 'course' && d.end < d.start) throw new Error('تاريخ النهاية قبل تاريخ البداية'); const end = d.type === 'course' ? d.end : d.start, days = Math.round((Date.parse(end) - Date.parse(d.start)) / 864e5) + 1; return { ...d, hours: d.hours ?? days * 5, end, presenterId: me ? S.me.id : (c?.presenterId === S.me.id ? null : c?.presenterId ?? null), psign: c?.psign || null }; };
 // اليوم التدريبي = خمس ساعات تدريبية (قاعدة مشرفة الدعم)، ما لم تُكتب الساعات
 // تصغير صورة التوقيع أو الختم حتى يقبلها الخادم
 async function fit(u, max = 170000) {
@@ -75,8 +75,8 @@ async function fit(u, max = 170000) {
 function approveBox(n) {
   return new Promise(done => {
     let out = null; const st = mayStamp() && (stampCfg().mode === 'auto' || stampCfg().img);
-    const m = modal(n > 1 ? `اعتماد ${cnt(n, 'شهادة', 'شهادتين', 'شهادات', 'شهادة')}` : 'اعتماد الشهادة', h`<p class="lead">كيف تعتمدين ${n > 1 ? 'الشهادات' : 'الشهادة'}؟ توقيعك يظهر يسار الشهادة، والختم في الوسط بينك وبين مقدمة الدورة.</p>
-      <div class="list"><button class="pk" type="button" data-k="e" style="text-align:start;width:100%"><span><b>توقيعي الإلكتروني وختم المدرسة</b><small>${st ? 'تصل الشهادة للمعلمة جاهزة.' : 'لم تحددي ختم المدرسة بعد، فتظهر الشهادة بتوقيعك وبلا ختم. حدديه من «الحساب والتفضيلات».'}</small></span>${ic('check')}</button>
+    const m = modal(n > 1 ? `اعتماد ${cnt(n, 'شهادة', 'شهادتين', 'شهادات', 'شهادة')}` : 'اعتماد الشهادة', h`<p class="lead">طريقة الاعتماد ${n > 1 ? 'الشهادات' : 'الشهادة'}؟ توقيعك يظهر يسار الشهادة، والختم في الوسط بينك وبين مقدمة الدورة.</p>
+      <div class="list"><button class="pk" type="button" data-k="e" style="text-align:start;width:100%"><span><b>توقيعي الإلكتروني وختم المدرسة</b><small>${st ? 'تصل الشهادة للمعلمة جاهزة.' : 'لم تحددي ختم المدرسة بعد، فتظهر الشهادة بتوقيعك وبلا ختم. يُرجى تحديده من «الحساب والتفضيلات».'}</small></span>${ic('check')}</button>
       <button class="pk" type="button" data-k="p" style="text-align:start;width:100%"><span><b>أطبعها وأوقّع وأختم بيدي</b><small>تصل الشهادة معتمدة، وتبقى خانة توقيعك ومكان الختم فارغة للطباعة.</small></span>${ic('print')}</button></div>
       <div class="acts"><button class="btn ghost" type="button" data-x>إلغاء</button></div>`, { onClose: () => done(out) });
     m.el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { out = b.dataset.k; m.close(); });
@@ -84,7 +84,7 @@ function approveBox(n) {
 }
 async function myApproval(k) {
   if (k === 'p') return { paper: true, ssign: null, stamp: null };
-  let s = mySig(); if (!s) { s = await signPad('توقيعك على الشهادات', 'يظهر يسار الشهادة فوق اسمك. يُحفظ في هذا الجهاز لتستخدميه مرة أخرى.'); if (!s) return null; try { localStorage.setItem(`sanad-sig-${S.me.id}`, s); } catch { /* لا يمنع الاعتماد */ } }
+  let s = mySig(); if (!s) { s = await signPad('توقيعك على الشهادات', 'يظهر يسار الشهادة فوق اسمك. يُحفظ في هذا الجهاز لاستخدامه مرة أخرى.'); if (!s) return null; try { localStorage.setItem(`sanad-sig-${S.me.id}`, s); } catch { /* لا يمنع الاعتماد */ } }
   const stp = mayStamp() ? await stampPng().catch(() => null) : null;
   return { paper: false, ssign: await fit(s), stamp: await fit(stp) };
 }
@@ -94,11 +94,11 @@ addEventListener('sanad:qpass', e => { const q = e.detail; if (q?.of !== 'course
 export const views = { courses: { html } };
 export const acts = {
   csOpen: e => { ui.id = e.dataset.id || null; refresh(); scrollTo(0, 0); },
-  csNew: () => formBox('دورة أو ورشة جديدة', fields(), async v => { const r = await api.put('courses', clean(v)); ui.id = r.id; toast('أُضيفت. أضيفي أسئلتها لتصدر الشهادات بعد اجتيازها.'); refresh(); }, { wide: true, ok: 'إضافة' }),
+  csNew: () => formBox('دورة أو ورشة جديدة', fields(), async v => { const r = await api.put('courses', clean(v)); ui.id = r.id; toast('أُضيفت. يُرجى إضافة أسئلتها لتصدر الشهادات بعد اجتيازها.'); refresh(); }, { wide: true, ok: 'إضافة' }),
   csEdit: e => { const c = get('courses', e.dataset.id); formBox('تعديل الدورة', fields(c), async v => { await api.patch('courses', c.id, clean(v, c)); toast('حُفظ التعديل'); refresh(); }, { wide: true }); },
   csDel: async e => { const c = get('courses', e.dataset.id); if (!await confirmBox('حذف الدورة', `ستُحذف «${c.title}» وأسئلتها. الشهادات الصادرة تبقى عند أصحابها.`, 'حذف')) return; await api.del('courses', c.id); if (quizOf('courses', c.id)) { await api.del('quizzes', 'courses_' + c.id).catch(() => {}); await api.del('quizkeys', 'courses_' + c.id).catch(() => {}); } ui.id = null; toast('حُذفت الدورة'); refresh(); },
   csSign: async e => { const c = get('courses', e.dataset.id), own = c.presenterId === S.me.id && mySig(); let s = null;
-    if (own && await confirmBox('توقيع مقدمة الدورة', 'أستخدم توقيعك المحفوظ في هذا الجهاز؟', 'استخدام توقيعي المحفوظ', false)) s = mySig(); else s = await signPad('توقيع مقدمة الدورة', `وقّعي باسم ${c.presenter}، أو ارفعي صورة توقيعها على ورقة بيضاء.`);
+    if (own && await confirmBox('توقيع مقدمة الدورة', 'أستخدم توقيعك المحفوظ في هذا الجهاز؟', 'استخدام توقيعي المحفوظ', false)) s = mySig(); else s = await signPad('توقيع مقدمة الدورة', `توقيع باسم ${c.presenter}، أو رفع صورة توقيعها على ورقة بيضاء.`);
     if (!s) return; const f = await fit(s); if (!f) throw new Error('صورة التوقيع كبيرة جدًا'); await api.patch('courses', c.id, { psign: f }); toast('حُفظ توقيع مقدمة الدورة'); refresh(); },
   csUnsign: async e => { await api.patch('courses', e.dataset.id, { psign: null }); refresh(); },
   csReq: e => req(e.dataset.id),

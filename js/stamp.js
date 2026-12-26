@@ -58,7 +58,7 @@ export async function stampPng() {
 export function stampCard() {
   if (!mayStamp()) return ''; const s = stampCfg(), on = s.mode === 'auto' || (s.mode === 'photo' && s.img);
   return h`<section class="card stc"><header>${ic('shield')}<h2>ختم المدرسة</h2><span class="tag sp ${on ? 'g' : ''}">${on ? (s.mode === 'auto' ? 'ختم إلكتروني' : 'صورة ختم') : 'غير محدد'}</span></header>
-    <p class="mut">يظهر لكِ وحدك، ويُضاف إلى ملفات PDF التي تصدّرينها أنتِ في خانة «الختم». لا تراه مشرفة الدعم ولا مشرف التنفيذ ولا المعلمات.</p>
+    <p class="mut">يظهر لك وحدك، ويُضاف إلى ملفات PDF الصادرة منك في خانة «الختم». لا تراه مشرفة الدعم ولا مشرف التنفيذ ولا المعلمات.</p>
     ${on ? h`<div class="stv">${stampHtml()}</div>` : ''}
     <div class="row">${btn('stAuto', on && s.mode === 'auto' ? 'تغيير تصميم الختم' : 'ختم إلكتروني جاهز', 'shield')}${btn('stPhoto', 'رفع صورة ختم', 'up', { cls: 'ghost' })}${on ? h`${btn('stPng', 'تنزيل PNG', 'down', { cls: 'ghost' })}${btn('stDel', 'إزالة الختم', 'trash', { cls: 'ghost' })}` : ''}</div></section>`;
 }
@@ -66,16 +66,16 @@ async function saveStamp(v) { if (get('settings', 'stamp')) await api.patch('set
 const refresh = () => dispatchEvent(new Event('sanad:render'));
 export const acts = {
   stAuto: () => { if (!mayStamp()) return; const cur = stampCfg(), st = { style: cur.style || 'gov', color: cur.color || COLORS[0][0] };
-    const m = modal('ختم إلكتروني جاهز', h`<p class="lead">ختم باسم «${school().name || 'المدرسة'}» يظهر في ملفاتك وفي الشهادات التي تعتمدينها. اختاري الشكل واللون.</p>
+    const m = modal('ختم إلكتروني جاهز', h`<p class="lead">ختم باسم «${school().name || 'المدرسة'}» يظهر في ملفاتك وفي الشهادات المعتمدة منك. يُرجى اختيار الشكل واللون.</p>
       <div class="stg" data-g></div><div class="seg wrap" role="group" aria-label="اللون">${COLORS.map(([c, t]) => h`<button type="button" data-c="${c}" aria-pressed="${String(c === st.color)}"><i class="stdot" style="background:${c}"></i>${t}</button>`)}</div>
       <div class="acts"><button class="btn" type="button" data-ok>${ic('check')}اعتماد هذا الختم</button><button class="btn ghost" type="button" data-x>إلغاء</button></div>`, { wide: true });
     const g = $('[data-g]', m.el), draw = () => { g.innerHTML = STYLES.map(([k, t]) => `<button type="button" class="stopt" data-k="${k}" aria-pressed="${k === st.style}">${stampSvg({ style: k, color: st.color })}<b>${t}</b></button>`).join(''); g.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { st.style = b.dataset.k; draw(); }); };
     m.el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { st.color = b.dataset.c; m.el.querySelectorAll('[data-c]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); draw(); }); draw();
     $('[data-ok]', m.el).onclick = async () => { try { await saveStamp({ mode: 'auto', style: st.style, color: st.color, img: '' }); m.close(); toast('اعتُمد الختم الإلكتروني'); refresh(); } catch (e) { toast(e.message || 'تعذر الحفظ'); } }; },
   stPhoto: async () => { if (!mayStamp()) return;
-    if (!await confirmBox('رفع صورة ختم المدرسة', 'ختم المدرسة الرسمي مسؤوليتك عند استخدامه، ويُحفظ في حسابك وحدك. اطبعيه على ورقة بيضاء وصوّريها بوضوح، وتُزال الخلفية تلقائيًا. وإن أردتِ بديلًا آمنًا فالختم الإلكتروني الجاهز متاح.', 'أتحمل المسؤولية، أرفع الصورة')) return;
+    if (!await confirmBox('رفع صورة ختم المدرسة', 'ختم المدرسة الرسمي مسؤوليتك عند استخدامه، ويُحفظ في حسابك وحدك. يُرجى طباعته على ورقة بيضاء وتصويرها بوضوح، وتُزال الخلفية تلقائيًا. والبديل الآمن: الختم الإلكتروني الجاهز متاح.', 'أتحمل المسؤولية، أرفع الصورة')) return;
     const { pickImage, cutBox } = await import('./imgcut.js'); const f = await pickImage(); if (!f) return;
-    const img = await cutBox(f, { title: 'ختم المدرسة من صورة', intro: 'هذا الختم بعد إزالة خلفية الورقة. عدّلي القوة إن احتاج.', kind: 'stamp', ok: 'حفظ الختم' }); if (!img) return;
+    const img = await cutBox(f, { title: 'ختم المدرسة من صورة', intro: 'هذا الختم بعد إزالة خلفية الورقة. يُرجى تعديل القوة إن احتاج.', kind: 'stamp', ok: 'حفظ الختم' }); if (!img) return;
     try { await saveStamp({ mode: 'photo', img, style: '', color: '' }); toast('حُفظ ختم المدرسة في حسابك'); refresh(); } catch (e) { toast(e.message || 'تعذر الحفظ'); } },
   stPng: async () => { const u = await stampPng(); if (!u) return; await saveBlob('ختم المدرسة.png', await (await fetch(u)).blob()); },
   stDel: async () => { if (!mayStamp() || !await confirmBox('إزالة الختم', 'سيُزال الختم من حسابك ومن ملفاتك القادمة.', 'إزالة')) return; await api.del('settings', 'stamp'); toast('أُزيل الختم'); refresh(); },
